@@ -162,10 +162,19 @@ function row(label: string, value?: string) {
     </tr>`;
 }
 
-function buildHtml(data: InquiryEmailData) {
+function formatGuests(data: InquiryEmailData) {
   const guestParts = [`${data.adults} Adult${data.adults === "1" ? "" : "s"}`];
-  if (data.children && data.children !== "0") guestParts.push(`${data.children} Child${data.children === "1" ? "" : "ren"}`);
-  if (data.infants && data.infants !== "0") guestParts.push(`${data.infants} Infant${data.infants === "1" ? "" : "s"}`);
+  if (data.children && data.children !== "0") {
+    guestParts.push(`${data.children} Child${data.children === "1" ? "" : "ren"}`);
+  }
+  if (data.infants && data.infants !== "0") {
+    guestParts.push(`${data.infants} Infant${data.infants === "1" ? "" : "s"}`);
+  }
+  return guestParts.join(", ");
+}
+
+function buildHtml(data: InquiryEmailData) {
+  const guests = formatGuests(data);
 
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;background:#f3f4f6;padding:32px 16px;">
@@ -179,7 +188,7 @@ function buildHtml(data: InquiryEmailData) {
         ${row("Email", data.email)}
         ${row("Mobile", data.mobileNo)}
         ${row("Country", data.country)}
-        ${row("Guests", guestParts.join(", "))}
+        ${row("Guests", guests)}
         ${row("Package / Resort / Tour", data.packageName)}
         ${row("Villa Type", data.villaType)}
         ${row("Location", data.location)}
@@ -223,11 +232,121 @@ function buildText(data: InquiryEmailData) {
     .join("\n");
 }
 
-async function deliver(message: nodemailer.SendMailOptions) {
+const CONFIRMATION_SUBJECT: Record<InquiryEmailData["source"], string> = {
+  resort: "We've Received Your Maldives Resort Inquiry \u2014 Nomadic Ventures",
+  tour: "We've Received Your Sri Lanka Tour Inquiry \u2014 Nomadic Ventures",
+  "plan-trip": "We've Received Your Trip Inquiry \u2014 Nomadic Ventures",
+};
+
+function getWhatsAppContact() {
+  const digits = (readEnv("NEXT_PUBLIC_WHATSAPP_NUMBER") ?? "94771766134").replace(/\D/g, "");
+  const display = readEnv("NEXT_PUBLIC_WHATSAPP_DISPLAY") ?? "+94 77 17 66 134";
+  return { display, url: `https://wa.me/${digits}` };
+}
+
+function buildConfirmationHtml(data: InquiryEmailData, replyEmail: string) {
+  const guests = formatGuests(data);
+  const whatsapp = getWhatsAppContact();
+  const distinctDestination =
+    data.destination && data.destination !== data.packageName ? data.destination : undefined;
+
+  return `
+  <div style="font-family:Arial,Helvetica,sans-serif;background:#f3f4f6;padding:32px 16px;">
+    <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+      <div style="background:#07120E;padding:28px 28px 24px;">
+        <div style="color:#F4B942;font-size:11px;letter-spacing:0.22em;font-weight:700;">NOMADIC VENTURES</div>
+        <div style="color:#ffffff;font-size:22px;margin-top:8px;font-weight:600;">Thank You for Your Inquiry</div>
+        <div style="color:#d1d5db;font-size:13px;margin-top:4px;">${escapeHtml(SOURCE_LABEL[data.source])}</div>
+      </div>
+      <div style="padding:24px 28px 16px;color:#111827;font-size:14px;line-height:1.65;">
+        <p style="margin:0 0 12px;">Dear ${escapeHtml(data.firstName)},</p>
+        <p style="margin:0 0 12px;">
+          Thank you for reaching out to <strong>Nomadic Ventures</strong>. We have received your inquiry and our travel
+          specialists are reviewing your details. We will get back to you shortly with a tailored proposal.
+        </p>
+        <p style="margin:0;color:#4b5563;font-size:13px;">Here is a summary of your request for your records:</p>
+      </div>
+      <div style="padding:0 28px 16px;">
+        <table style="width:100%;border-collapse:collapse;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
+          ${row("Package / Resort / Tour", data.packageName)}
+          ${row("Villa Type", data.villaType)}
+          ${row("Location", data.location)}
+          ${row("Destination", distinctDestination)}
+          ${row("Travel Date", data.travelDate)}
+          ${row("No. of Nights", data.noOfNights)}
+          ${row("Guests", guests)}
+        </table>
+      </div>
+      ${
+        data.description
+          ? `<div style="padding:0 28px 20px;">
+              <div style="color:#6b7280;font-size:11px;letter-spacing:0.08em;margin-bottom:6px;font-weight:600;">YOUR NOTES</div>
+              <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;color:#111827;font-size:13px;line-height:1.6;white-space:pre-wrap;">${escapeHtml(data.description)}</div>
+            </div>`
+          : ""
+      }
+      <div style="padding:20px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;">
+        <div style="color:#111827;font-size:13px;font-weight:600;margin-bottom:6px;">Need an immediate response?</div>
+        <div style="color:#4b5563;font-size:13px;line-height:1.6;margin-bottom:14px;">
+          Simply reply to this email (<a href="mailto:${escapeHtml(replyEmail)}" style="color:#07120E;text-decoration:underline;">${escapeHtml(replyEmail)}</a>)
+          or message our concierge team directly on WhatsApp.
+        </div>
+        <a href="${escapeHtml(whatsapp.url)}" style="display:inline-block;background:#07120E;color:#F4B942;text-decoration:none;font-size:13px;font-weight:600;padding:10px 18px;border-radius:8px;">
+          Chat on WhatsApp (${escapeHtml(whatsapp.display)})
+        </a>
+      </div>
+      <div style="padding:16px 28px 22px;border-top:1px solid #eee;color:#9ca3af;font-size:11px;line-height:1.5;">
+        Nomadic Ventures &middot; Bespoke Sri Lanka &amp; Maldives Journeys &middot;
+        <a href="https://nomadicsrilanka.com" style="color:#6b7280;text-decoration:none;">nomadicsrilanka.com</a><br />
+        This is an automatic confirmation of your website inquiry.
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildConfirmationText(data: InquiryEmailData, replyEmail: string) {
+  const whatsapp = getWhatsAppContact();
+  const distinctDestination =
+    data.destination && data.destination !== data.packageName ? data.destination : undefined;
+
+  return [
+    `Dear ${data.firstName},`,
+    "",
+    "Thank you for reaching out to Nomadic Ventures. We have received your inquiry and our travel specialists will get back to you shortly with a tailored proposal.",
+    "",
+    "Summary of your request:",
+    `- Inquiry Type: ${SOURCE_LABEL[data.source]}`,
+    `- Package / Resort / Tour: ${data.packageName}`,
+    data.villaType ? `- Villa Type: ${data.villaType}` : null,
+    data.location ? `- Location: ${data.location}` : null,
+    distinctDestination ? `- Destination: ${distinctDestination}` : null,
+    `- Travel Date: ${data.travelDate}`,
+    `- No. of Nights: ${data.noOfNights}`,
+    `- Guests: ${formatGuests(data)}`,
+    data.description ? `\nYour Notes:\n${data.description}` : null,
+    "",
+    `Need an immediate response? Reply directly to ${replyEmail} or message us on WhatsApp: ${whatsapp.display} (${whatsapp.url})`,
+    "",
+    "Warm regards,",
+    "Nomadic Ventures",
+    "https://nomadicsrilanka.com",
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
+}
+
+async function deliver(
+  message: nodemailer.SendMailOptions | ((config: MailConfig) => nodemailer.SendMailOptions)
+) {
   const { transport, config } = getTransporter();
+  const resolved = typeof message === "function" ? message(config) : message;
   try {
     // "from" must be the authenticated mailbox, otherwise Exim (Lankahost) rejects it.
-    await transport.sendMail({ from: `"Nomadic Ventures Website" <${config.user}>`, to: config.to, ...message });
+    await transport.sendMail({
+      from: `"Nomadic Ventures Website" <${config.user}>`,
+      to: config.to,
+      ...resolved,
+    });
   } catch (err) {
     resetTransporter();
     throw err;
@@ -241,6 +360,18 @@ export async function sendInquiryEmail(data: InquiryEmailData) {
     html: buildHtml(data),
     text: buildText(data),
   });
+}
+
+export async function sendCustomerConfirmationEmail(data: InquiryEmailData) {
+  await deliver((config) => ({
+    from: `"Nomadic Ventures" <${config.user}>`,
+    to: data.email,
+    replyTo: config.to,
+    subject: CONFIRMATION_SUBJECT[data.source],
+    html: buildConfirmationHtml(data, config.to),
+    text: buildConfirmationText(data, config.to),
+    headers: { "Auto-Submitted": "auto-replied" },
+  }));
 }
 
 export async function sendTestEmail(requestedBy: string) {
