@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { describeMailError, sendInquiryEmail } from "@/lib/mailer";
+import { describeMailError, sendCustomerConfirmationEmail, sendInquiryEmail } from "@/lib/mailer";
 import { checkRateLimit, getClientIdentifier } from "@/lib/rateLimit";
 
 const namePattern = /^[A-Za-z\s'-]+$/;
@@ -49,7 +49,6 @@ export async function POST(request: Request) {
 
   try {
     await sendInquiryEmail(parsed.data);
-    return NextResponse.json({ success: true });
   } catch (err) {
     // Structured, secret-free log line so the cause is obvious in Hostinger logs.
     const info = describeMailError(err);
@@ -65,4 +64,19 @@ export async function POST(request: Request) {
       { status: 502 }
     );
   }
+
+  // Best-effort confirmation email to the customer: never fail the inquiry if
+  // the internal notification already succeeded (e.g., typo in customer email).
+  let confirmationSent = true;
+  try {
+    await sendCustomerConfirmationEmail(parsed.data);
+  } catch (err) {
+    confirmationSent = false;
+    const info = describeMailError(err);
+    console.warn(
+      `[inquiry] customer confirmation failed code=${info.code} source=${parsed.data.source} message="${info.message}"`
+    );
+  }
+
+  return NextResponse.json({ success: true, confirmationSent });
 }
