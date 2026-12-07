@@ -17,6 +17,7 @@ import {
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import EmailHealthCard from "@/components/admin/EmailHealthCard";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -209,6 +210,11 @@ export default function AdminDashboard() {
         </motion.div>
 
       </div>
+
+      {/* Inquiry email health check */}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+        <EmailHealthCard />
+      </motion.div>
     </div>
   );
 }
