@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { sendInquiryEmail } from "@/lib/mailer";
+import { describeMailError, sendInquiryEmail } from "@/lib/mailer";
 import { checkRateLimit, getClientIdentifier } from "@/lib/rateLimit";
 
 const namePattern = /^[A-Za-z\s'-]+$/;
@@ -51,7 +51,18 @@ export async function POST(request: Request) {
     await sendInquiryEmail(parsed.data);
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("Failed to send inquiry email:", err);
-    return NextResponse.json({ success: false, error: "Failed to send inquiry" }, { status: 500 });
+    // Structured, secret-free log line so the cause is obvious in Hostinger logs.
+    const info = describeMailError(err);
+    console.error(
+      `[inquiry] email failed code=${info.code} source=${parsed.data.source} hint="${info.hint}" message="${info.message}"`
+    );
+    const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_DISPLAY || "+94 77 17 66 134";
+    return NextResponse.json(
+      {
+        success: false,
+        error: `We couldn't send your inquiry right now. Please try again shortly or contact us on WhatsApp ${whatsapp}.`,
+      },
+      { status: 502 }
+    );
   }
 }
