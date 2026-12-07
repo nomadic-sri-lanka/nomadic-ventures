@@ -177,22 +177,6 @@ export function JourneyCTA({
                   boxShadow: "0 30px 80px rgba(0,0,0,0.45)",
                 }}
               >
-                <div className="flex items-center gap-2 mb-6">
-                  <Sparkles
-                    className="w-4 h-4"
-                    style={{ color: "#F4B942" }}
-                  />
-                  <span
-                    className="text-white"
-                    style={{
-                      fontSize: 12,
-                      letterSpacing: "0.2em",
-                    }}
-                  >
-                    COMPLIMENTARY ITINERARY
-                  </span>
-                </div>
-
                 <div className="space-y-5">
                   {[
                     {
