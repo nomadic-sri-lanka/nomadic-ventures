@@ -281,61 +281,6 @@ export default function Page() {
                 considered first draft.
               </motion.p>
             </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4, duration: 0.7 }}
-              className="md:col-span-4"
-            >
-              <div
-                className="rounded-[24px] border p-6"
-                style={{
-                  background: "rgba(255,255,255,0.05)",
-                  borderColor: "rgba(255,255,255,0.12)",
-                  backdropFilter: "blur(20px)",
-                }}
-              >
-                <div
-                  className="flex items-center gap-3 mb-4"
-                  style={{
-                    fontSize: 11,
-                    letterSpacing: "0.3em",
-                    color: "#89F3FF",
-                  }}
-                >
-                  <span
-                    className="w-2 h-2 rounded-full"
-                    style={{
-                      background: "#89F3FF",
-                      boxShadow: "0 0 12px #89F3FF",
-                    }}
-                  />
-                  CONCIERGE ONLINE
-                </div>
-                <div
-                  style={{
-                    fontFamily: "'Clash Display', sans-serif",
-                    fontSize: 28,
-                    lineHeight: 1.1,
-                    color: "white",
-                  }}
-                >
-                  4-hour response time
-                </div>
-                <p
-                  className="mt-3"
-                  style={{
-                    fontSize: 13,
-                    lineHeight: 1.6,
-                    color: "rgba(255,255,255,0.6)",
-                  }}
-                >
-                  During studio hours. Out-of-hours enquiries are answered by
-                  the next morning in your timezone.
-                </p>
-              </div>
-            </motion.div>
           </div>
         </div>
       </section>
