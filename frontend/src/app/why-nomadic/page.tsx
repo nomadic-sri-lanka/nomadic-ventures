@@ -5,9 +5,10 @@ import { WhyNomadicClient } from "./WhyNomadicClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Why Nomadic — Nomadic Ventures",
+  title: "Why Nomadic",
   description:
     "Rooted in local knowledge and shaped by over 15 years of tourism industry experience, Nomadic Ventures was founded by Sanoj Wijemanne to create seamless, authentic and thoughtfully crafted travel experiences across Sri Lanka and the Maldives.",
+  alternates: { canonical: "/why-nomadic" },
 };
 
 export default async function Page() {
