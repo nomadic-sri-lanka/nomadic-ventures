@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type SendMailOptions } from "nodemailer";
 
 type Transporter = ReturnType<typeof nodemailer.createTransport>;
 
@@ -336,7 +336,7 @@ function buildConfirmationText(data: InquiryEmailData, replyEmail: string) {
 }
 
 async function deliver(
-  message: nodemailer.SendMailOptions | ((config: MailConfig) => nodemailer.SendMailOptions)
+  message: SendMailOptions | ((config: MailConfig) => SendMailOptions)
 ) {
   const { transport, config } = getTransporter();
   const resolved = typeof message === "function" ? message(config) : message;
