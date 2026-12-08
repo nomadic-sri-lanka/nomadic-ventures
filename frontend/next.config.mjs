@@ -60,10 +60,18 @@ const nextConfig = {
   },
   async headers() {
     return [
-
       {
         source: '/(.*)',
         headers: securityHeaders,
+      },
+      {
+        source: '/',
+        headers: [
+          {
+            key: 'Link',
+            value: '</sitemap.xml>; rel="sitemap"; type="application/xml", </llms.txt>; rel="describedby"; type="text/markdown"',
+          },
+        ],
       },
     ];
   },
