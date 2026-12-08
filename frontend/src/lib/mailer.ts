@@ -141,7 +141,7 @@ export interface InquiryEmailData {
 const SOURCE_LABEL: Record<InquiryEmailData["source"], string> = {
   resort: "Maldives Resort Inquiry",
   tour: "Sri Lanka Tour Inquiry",
-  "plan-trip": "Plan My Trip Inquiry",
+  "plan-trip": "Let's Connect Inquiry",
 };
 
 function escapeHtml(value: string) {
