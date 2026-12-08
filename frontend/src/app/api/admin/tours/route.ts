@@ -1,4 +1,6 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
+import { verifyToken, unauthorizedResponse } from '@/lib/auth';
 
 // GET /api/admin/tours — all tours
 export async function GET() {
@@ -21,6 +23,8 @@ export async function GET() {
 
 // POST /api/admin/tours — create tour
 export async function POST(request: Request) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const data = await request.json();
 
@@ -67,9 +71,10 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidatePath('/', 'layout');
     return Response.json({ success: true, tour });
   } catch (err: any) {
     console.error('Error creating tour:', err);
-    return Response.json({ success: false, error: 'Failed to create tour', details: err.message }, { status: 500 });
+    return Response.json({ success: false, error: 'Failed to create tour' }, { status: 500 });
   }
 }

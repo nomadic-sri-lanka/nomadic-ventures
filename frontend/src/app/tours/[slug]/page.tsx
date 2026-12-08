@@ -2,6 +2,8 @@ import { prisma } from '@/lib/prisma';
 import { resolveLiveOffer } from '@/lib/offers';
 import { TourClientContent } from './TourClientContent';
 
+export const dynamic = 'force-dynamic';
+
 export default async function TourPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug);

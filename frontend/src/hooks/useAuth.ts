@@ -56,9 +56,15 @@ export function useAuth() {
   };
 
   const logout = async () => {
-    localStorage.removeItem('admin_user');
-    setUser(null);
-    router.push('/login');
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (err) {
+      console.error('Logout request failed', err);
+    } finally {
+      localStorage.removeItem('admin_user');
+      setUser(null);
+      router.push('/login');
+    }
   };
 
   // Check auth and redirect if not logged in

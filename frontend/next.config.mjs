@@ -6,9 +6,8 @@
 const CSP = [
   "default-src 'self'",
   // 'unsafe-inline' is required because Next.js hydrates with small inline
-  // <script> blocks; a stricter nonce-based policy is possible but needs
-  // per-request wiring in middleware and careful testing across every page.
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  // <script> blocks; 'unsafe-eval' is omitted in production builds.
+  "script-src 'self' 'unsafe-inline'",
   // 'unsafe-inline' is required because this app uses React inline style={{}}
   // props extensively; the two remote hosts serve the @import'ed CSS for
   // Clash Display and Inter in globals.css.
@@ -38,6 +37,7 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  poweredByHeader: false,
   reactStrictMode: false,
   eslint: {
     // Warning: This allows production builds to successfully complete even if

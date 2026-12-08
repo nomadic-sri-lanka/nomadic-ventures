@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { verifyToken, unauthorizedResponse } from "@/lib/auth";
+
+const ALLOWED_ROLES = new Set(["admin", "superadmin", "editor"]);
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // PUT update an admin user
 export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!verifyToken(req)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     const body = await req.json();
@@ -16,10 +22,28 @@ export async function PUT(
       return NextResponse.json({ success: false, error: "User ID is required" }, { status: 400 });
     }
 
-    const dataToUpdate: any = {};
-    if (name) dataToUpdate.name = name;
-    if (email) dataToUpdate.email = email;
-    if (role) dataToUpdate.role = role;
+    const dataToUpdate: Record<string, string> = {};
+    if (name) dataToUpdate.name = String(name).trim();
+    if (email) {
+      const normalizedEmail = String(email).toLowerCase().trim();
+      if (!EMAIL_PATTERN.test(normalizedEmail)) {
+        return NextResponse.json(
+          { success: false, error: "Please provide a valid email address" },
+          { status: 400 }
+        );
+      }
+      dataToUpdate.email = normalizedEmail;
+    }
+    if (role) {
+      const normalizedRole = String(role).toLowerCase().trim();
+      if (!ALLOWED_ROLES.has(normalizedRole)) {
+        return NextResponse.json(
+          { success: false, error: "Invalid role specified" },
+          { status: 400 }
+        );
+      }
+      dataToUpdate.role = normalizedRole;
+    }
 
     // Only update password if provided
     if (password && password.trim() !== "") {
@@ -60,11 +84,21 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const admin = verifyToken(req);
+  if (!admin) return unauthorizedResponse();
+
   try {
     const { id } = await params;
 
     if (!id) {
       return NextResponse.json({ success: false, error: "User ID is required" }, { status: 400 });
+    }
+
+    if (admin.id === id) {
+      return NextResponse.json(
+        { success: false, error: "You cannot delete your own active admin account" },
+        { status: 400 }
+      );
     }
 
     await prisma.admin_users.delete({

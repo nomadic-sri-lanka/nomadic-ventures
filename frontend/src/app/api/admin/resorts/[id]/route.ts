@@ -1,5 +1,7 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { deleteFromCloudinary } from '@/lib/cloudinary';
+import { verifyToken, unauthorizedResponse } from '@/lib/auth';
 
 // GET /api/admin/resorts/[id] (can be ID or slug)
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -28,6 +30,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 
 // PUT /api/admin/resorts/[id] — update resort
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     const data = await request.json();
@@ -161,15 +165,18 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       },
     });
 
+    revalidatePath('/', 'layout');
     return Response.json({ success: true, resort });
   } catch (err: any) {
     console.error('Error updating resort:', err);
-    return Response.json({ success: false, error: 'Failed to update resort', details: err.message }, { status: 500 });
+    return Response.json({ success: false, error: 'Failed to update resort' }, { status: 500 });
   }
 }
 
 // DELETE /api/admin/resorts/[id] — delete resort (Cloudinary URLs — no local file cleanup needed)
-export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     
@@ -198,10 +205,11 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ id: str
     }
 
     await prisma.resort.delete({ where: { id } });
+    revalidatePath('/', 'layout');
 
     return Response.json({ success: true });
   } catch (err: any) {
     console.error('Error deleting resort:', err);
-    return Response.json({ success: false, error: 'Failed to delete resort', details: err.message }, { status: 500 });
+    return Response.json({ success: false, error: 'Failed to delete resort' }, { status: 500 });
   }
 }

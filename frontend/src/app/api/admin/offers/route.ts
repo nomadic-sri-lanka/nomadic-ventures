@@ -1,4 +1,6 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
+import { verifyToken, unauthorizedResponse } from '@/lib/auth';
 import { z } from 'zod';
 
 /**
@@ -43,7 +45,9 @@ const offerSchema = z
  * @route GET /api/admin/offers
  * @description Lists every offer (resort + tour) for the admin Offers table. Protected by edge middleware.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const offers = await prisma.offer.findMany({
       include: {
@@ -64,6 +68,8 @@ export async function GET() {
  * @description Creates a new offer attached to either a resort or a tour.
  */
 export async function POST(request: Request) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const rawData = await request.json();
 
@@ -88,9 +94,10 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidatePath('/', 'layout');
     return Response.json({ success: true, offer });
   } catch (err: any) {
     console.error('Error creating offer:', err);
-    return Response.json({ success: false, error: 'Failed to create offer', details: err.message }, { status: 500 });
+    return Response.json({ success: false, error: 'Failed to create offer' }, { status: 500 });
   }
 }
