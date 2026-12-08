@@ -86,7 +86,7 @@ const CHAPTERS = [
 // ─── Stats ─────────────────────────────────────────────────────────────────────
 const STATS = [
   { value: "15+", label: "Years of experience" },
-  { value: "2023", label: "Founded" },
+  { value: "2024", label: "Founded" },
   { value: "2", label: "Destinations" },
   { value: "100%", label: "Tailor-made" },
 ];
@@ -96,12 +96,10 @@ export function WhyNomadicClient({ whyNomadicImages }: { whyNomadicImages?: stri
   const router = useRouter();
   const navigate = (path: string) => router.push(path);
 
-  const chapters = [...CHAPTERS];
-  if (whyNomadicImages?.length === 3) {
-    if (whyNomadicImages[0]) chapters[0].image = whyNomadicImages[0];
-    if (whyNomadicImages[1]) chapters[1].image = whyNomadicImages[1];
-    if (whyNomadicImages[2]) chapters[2].image = whyNomadicImages[2];
-  }
+  const chapters = CHAPTERS.map((chapter, idx) => ({
+    ...chapter,
+    image: whyNomadicImages?.length === 3 && whyNomadicImages[idx] ? whyNomadicImages[idx] : chapter.image,
+  }));
 
   return (
     <div
@@ -173,7 +171,7 @@ export function WhyNomadicClient({ whyNomadicImages }: { whyNomadicImages?: stri
                   letterSpacing: "-0.03em",
                 }}
               >
-                Creating Meaningful<br />
+                Why{" "}
                 <span
                   style={{
                     background: "linear-gradient(120deg, #F4B942 0%, #ffffff 50%, #22D3EE 100%)",
@@ -182,7 +180,7 @@ export function WhyNomadicClient({ whyNomadicImages }: { whyNomadicImages?: stri
                     fontStyle: "italic",
                   }}
                 >
-                  Journeys
+                  Nomadic
                 </span>
               </motion.h1>
 
@@ -190,12 +188,14 @@ export function WhyNomadicClient({ whyNomadicImages }: { whyNomadicImages?: stri
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.35 }}
-                className="mt-7 max-w-[520px]"
-                style={{ fontSize: 17, lineHeight: 1.75, color: "rgba(255,255,255,0.65)" }}
+                className="mt-7 max-w-[580px]"
+                style={{ fontSize: 17, lineHeight: 1.75, color: "rgba(255,255,255,0.68)" }}
               >
-                Across Sri Lanka &amp; the Maldives — founded in 2023 by{" "}
-                <span className="text-white">Sanoj Wijemanne</span>, backed by more than
-                15 years of experience in the tourism industry.
+                Rooted in local knowledge and shaped by over 15 years of tourism industry
+                experience, Nomadic Ventures was founded by{" "}
+                <span className="text-white">Sanoj Wijemanne</span> to create seamless,
+                authentic and thoughtfully crafted travel experiences across Sri Lanka and the
+                Maldives.
               </motion.p>
             </div>
 
@@ -245,14 +245,14 @@ export function WhyNomadicClient({ whyNomadicImages }: { whyNomadicImages?: stri
 
       {/* ── Founding story ── */}
       <section className="max-w-[1320px] mx-auto px-8 py-28">
-        <div className="grid lg:grid-cols-12 gap-16 items-center">
+        <div className="grid lg:grid-cols-12 gap-16 items-start">
           {/* image */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 relative"
+            className="lg:col-span-5 relative lg:sticky lg:top-28"
           >
             {/* ── Brand identity panel ── */}
             <div
@@ -398,7 +398,7 @@ export function WhyNomadicClient({ whyNomadicImages }: { whyNomadicImages?: stri
                   <div className="flex items-center gap-3">
                     <div className="h-px w-12" style={{ background: "linear-gradient(90deg, transparent, rgba(244,185,66,0.5))" }} />
                     <span style={{ fontSize: 10, letterSpacing: "0.25em", color: "rgba(255,255,255,0.4)" }}>
-                      EST. 2023
+                      EST. 2024
                     </span>
                     <div className="h-px w-12" style={{ background: "linear-gradient(90deg, rgba(244,185,66,0.5), transparent)" }} />
                   </div>
@@ -479,24 +479,33 @@ export function WhyNomadicClient({ whyNomadicImages }: { whyNomadicImages?: stri
                 color: "white",
               }}
             >
-              Built on a simple belief.
+              Every journey has a story.
             </h2>
 
-            <div className="space-y-5" style={{ fontSize: 15, lineHeight: 1.85, color: "rgba(255,255,255,0.62)" }}>
+            <div className="space-y-5" style={{ fontSize: 15, lineHeight: 1.85, color: "rgba(255,255,255,0.65)" }}>
               <p>
-                Nomadic Ventures was built on a simple belief: exceptional travel is created through{" "}
-                <span className="text-white/90">local expertise, personalized service, and genuine care</span>{" "}
-                for every traveler.
+                Ours began with a passion for travel, a deep understanding of destinations and{" "}
+                <span className="text-white/90">over 15 years of experience in the tourism industry</span>.
               </p>
               <p>
-                Backed by more than 15 years of experience in the tourism industry, we specialize in
-                designing tailor-made journeys across Sri Lanka and the Maldives for travelers from
-                around the world.
+                Founded in 2024 by <span className="text-white/90">Sanoj Wijemanne</span>, Nomadic
+                Ventures was established with a vision to bring a fresh perspective to destination
+                management, combining authentic local experiences with professional service and
+                reliable ground operations.
               </p>
               <p>
-                From cultural discoveries and wildlife encounters to luxury escapes, family holidays,
-                and adventure-filled experiences, every itinerary is thoughtfully crafted to reflect
-                the unique interests and expectations of each guest.
+                Today, we specialise in creating thoughtfully designed travel experiences across Sri
+                Lanka and the Maldives, working closely with{" "}
+                <span className="text-white/90">
+                  international tour operators, travel agencies and individual travelers
+                </span>
+                .
+              </p>
+              <p>
+                Built on strong local partnerships, destination knowledge and a commitment to
+                personal service, we believe that every journey should be more than simply visiting
+                a place. It should be about discovering its character, connecting with its people
+                and experiencing it in a meaningful way.
               </p>
             </div>
 
@@ -514,11 +523,11 @@ export function WhyNomadicClient({ whyNomadicImages }: { whyNomadicImages?: stri
                   fontFamily: "'Clash Display', sans-serif",
                   fontSize: 18,
                   lineHeight: 1.5,
-                  color: "rgba(255,255,255,0.85)",
+                  color: "rgba(255,255,255,0.9)",
                   fontStyle: "italic",
                 }}
               >
-                "We look forward to welcoming you to Sri Lanka."
+                &ldquo;This is the spirit behind Nomadic Ventures. This is the Nomadic Way.&rdquo;
               </p>
               <div className="flex items-center gap-3 mt-4">
                 <div
