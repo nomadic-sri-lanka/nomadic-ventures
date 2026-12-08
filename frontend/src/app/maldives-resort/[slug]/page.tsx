@@ -2,6 +2,8 @@ import { prisma } from '@/lib/prisma';
 import { resolveLiveOffer } from '@/lib/offers';
 import { ResortClientContent } from './ResortClientContent';
 
+export const dynamic = 'force-dynamic';
+
 export default async function ResortPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug);

@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { verifyToken, unauthorizedResponse } from "@/lib/auth";
+
+const ALLOWED_ROLES = new Set(["admin", "superadmin", "editor"]);
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // GET all admin users
 export async function GET(req: NextRequest) {
+  if (!verifyToken(req)) return unauthorizedResponse();
+
   try {
     const users = await prisma.admin_users.findMany({
       select: {
@@ -29,6 +35,8 @@ export async function GET(req: NextRequest) {
 
 // POST create new admin user
 export async function POST(req: NextRequest) {
+  if (!verifyToken(req)) return unauthorizedResponse();
+
   try {
     const body = await req.json();
     const { name, email, password, role } = body;
@@ -40,16 +48,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (password.length < 8) {
+    const normalizedEmail = String(email).toLowerCase().trim();
+    if (!EMAIL_PATTERN.test(normalizedEmail)) {
+      return NextResponse.json(
+        { success: false, error: "Please provide a valid email address" },
+        { status: 400 }
+      );
+    }
+
+    if (typeof password !== "string" || password.length < 8) {
       return NextResponse.json(
         { success: false, error: "Password must be at least 8 characters" },
         { status: 400 }
       );
     }
 
+    const normalizedRole = role ? String(role).toLowerCase().trim() : "admin";
+    if (!ALLOWED_ROLES.has(normalizedRole)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid role specified" },
+        { status: 400 }
+      );
+    }
+
     // Check if email already exists
     const existing = await prisma.admin_users.findUnique({
-      where: { email },
+      where: { email: normalizedEmail },
     });
     if (existing) {
       return NextResponse.json(
@@ -63,10 +87,10 @@ export async function POST(req: NextRequest) {
 
     const newUser = await prisma.admin_users.create({
       data: {
-        name,
-        email,
+        name: String(name).trim(),
+        email: normalizedEmail,
         password_hash,
-        role: role || "admin",
+        role: normalizedRole,
       },
       select: {
         id: true,

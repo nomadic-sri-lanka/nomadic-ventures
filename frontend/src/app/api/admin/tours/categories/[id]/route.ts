@@ -1,8 +1,12 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { deleteFromCloudinary } from '@/lib/cloudinary';
+import { verifyToken, unauthorizedResponse } from '@/lib/auth';
 
 // PUT /api/admin/tours/categories/[id]
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     const { name, slug, description, destinations, image } = await request.json();
@@ -16,6 +20,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       where: { id },
       data: { name, slug, description, destinations, image },
     });
+    revalidatePath('/', 'layout');
     return Response.json({ success: true, category: cat });
   } catch (err) {
     console.error(err);
@@ -24,7 +29,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 }
 
 // DELETE /api/admin/tours/categories/[id]
-export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     
@@ -34,6 +41,7 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ id: str
     }
 
     await prisma.tourCategory.delete({ where: { id } });
+    revalidatePath('/', 'layout');
     return Response.json({ success: true });
   } catch (err) {
     console.error(err);

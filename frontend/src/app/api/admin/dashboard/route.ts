@@ -1,7 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { verifyToken, unauthorizedResponse } from "@/lib/auth";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     // Fetch counts sequentially to avoid exhausting the database connection pool (max 15)
     const toursCount = await prisma.tour.count();

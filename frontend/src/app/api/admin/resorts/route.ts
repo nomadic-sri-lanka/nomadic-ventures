@@ -1,4 +1,6 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
+import { verifyToken, unauthorizedResponse } from '@/lib/auth';
 import { z } from 'zod';
 
 /**
@@ -47,6 +49,8 @@ export async function GET() {
  * @description Creates a new resort. Validates input using Zod before database insertion.
  */
 export async function POST(request: Request) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const rawData = await request.json();
     
@@ -124,9 +128,10 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidatePath('/', 'layout');
     return Response.json({ success: true, resort });
   } catch (err: any) {
     console.error('Error creating resort:', err);
-    return Response.json({ success: false, error: 'Failed to create resort', details: err.message }, { status: 500 });
+    return Response.json({ success: false, error: 'Failed to create resort' }, { status: 500 });
   }
 }

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { WhyNomadicClient } from "./WhyNomadicClient";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Why Nomadic — Nomadic Ventures",
   description:

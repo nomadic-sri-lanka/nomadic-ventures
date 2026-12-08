@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { verifyToken, unauthorizedResponse } from "@/lib/auth";
 
 // PUT /api/admin/experiences/[id]
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -24,6 +28,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       },
     });
     
+    revalidatePath("/", "layout");
     return NextResponse.json(experience);
   } catch (error: any) {
     console.error("Error updating experience:", error);
@@ -39,11 +44,14 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
 // DELETE /api/admin/experiences/[id]
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     await prisma.experience.delete({
       where: { id },
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Error deleting experience:", error);

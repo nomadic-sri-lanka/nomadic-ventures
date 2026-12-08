@@ -1,4 +1,6 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
+import { verifyToken, unauthorizedResponse } from '@/lib/auth';
 import { z } from 'zod';
 
 /**
@@ -33,6 +35,8 @@ const offerUpdateSchema = z
  * @description Updates an existing offer. Re-checks the tour-percentage-only rule against the offer's original target.
  */
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
 
@@ -66,10 +70,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       },
     });
 
+    revalidatePath('/', 'layout');
     return Response.json({ success: true, offer });
   } catch (err: any) {
     console.error('Error updating offer:', err);
-    return Response.json({ success: false, error: 'Failed to update offer', details: err.message }, { status: 500 });
+    return Response.json({ success: false, error: 'Failed to update offer' }, { status: 500 });
   }
 }
 
@@ -77,9 +82,12 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
  * @route DELETE /api/admin/offers/[id]
  */
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     await prisma.offer.delete({ where: { id } });
+    revalidatePath('/', 'layout');
     return Response.json({ success: true });
   } catch (err: any) {
     console.error('Error deleting offer:', err);

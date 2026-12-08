@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { verifyToken, unauthorizedResponse } from "@/lib/auth";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!verifyToken(req)) return unauthorizedResponse();
+
   try {
     const settings = await prisma.siteSettings.findMany();
     const config: Record<string, string> = {};
@@ -16,6 +20,8 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
+  if (!verifyToken(req)) return unauthorizedResponse();
+
   try {
     const body = await req.json();
     
@@ -29,7 +35,8 @@ export async function PUT(req: NextRequest) {
         });
       }
     }
-    
+
+    revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to update settings:", error);

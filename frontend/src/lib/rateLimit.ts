@@ -51,11 +51,17 @@ export function resetRateLimit(identifier: string): void {
   attempts.delete(identifier);
 }
 
-/** Best-effort client identifier behind a reverse proxy (Hostinger, etc.). */
+/** Best-effort client identifier behind a reverse proxy (Hostinger, Cloudflare, etc.). */
 export function getClientIdentifier(request: Request): string {
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  if (forwardedFor) return forwardedFor.split(',')[0].trim();
+  const cfIp = request.headers.get('cf-connecting-ip');
+  if (cfIp) return cfIp.trim();
   const realIp = request.headers.get('x-real-ip');
-  if (realIp) return realIp;
+  if (realIp) return realIp.trim();
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  if (forwardedFor) {
+    // Take the rightmost proxy-appended IP when multiple hops exist to reduce spoofing.
+    const parts = forwardedFor.split(',').map((p) => p.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
   return 'unknown';
 }

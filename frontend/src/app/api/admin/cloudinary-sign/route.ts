@@ -1,7 +1,10 @@
 import { NextRequest } from 'next/server';
 import cloudinary from '@/lib/cloudinary';
+import { verifyToken, unauthorizedResponse } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { folder } = await request.json();
     const timestamp = Math.round(new Date().getTime() / 1000);

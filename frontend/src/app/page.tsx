@@ -10,6 +10,8 @@ import { Testimonials } from "@/components/Testimonials";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
+export const dynamic = "force-dynamic";
+
 export default async function Page() {
   const dbTours = await prisma.tour.findMany({
     take: 6,

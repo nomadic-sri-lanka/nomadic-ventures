@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { verifyToken, unauthorizedResponse } from "@/lib/auth";
 
 // GET /api/admin/experiences
 export async function GET() {
@@ -16,6 +18,8 @@ export async function GET() {
 
 // POST /api/admin/experiences
 export async function POST(request: NextRequest) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const body = await request.json();
     const experience = await prisma.experience.create({
@@ -33,6 +37,7 @@ export async function POST(request: NextRequest) {
         status: body.status || "DRAFT",
       },
     });
+    revalidatePath("/", "layout");
     return NextResponse.json(experience);
   } catch (error: any) {
     console.error("Error creating experience:", error);

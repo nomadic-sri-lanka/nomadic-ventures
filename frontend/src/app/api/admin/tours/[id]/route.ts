@@ -1,5 +1,7 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { deleteFromCloudinary } from '@/lib/cloudinary';
+import { verifyToken, unauthorizedResponse } from '@/lib/auth';
 
 // GET /api/admin/tours/[id] (can be ID or slug)
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -26,6 +28,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 
 // PUT /api/admin/tours/[id] — update tour
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     const data = await request.json();
@@ -106,15 +110,18 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       },
     });
 
+    revalidatePath('/', 'layout');
     return Response.json({ success: true, tour });
   } catch (err: any) {
     console.error('Error updating tour:', err);
-    return Response.json({ success: false, error: 'Failed to update tour', details: err.message }, { status: 500 });
+    return Response.json({ success: false, error: 'Failed to update tour' }, { status: 500 });
   }
 }
 
 // DELETE /api/admin/tours/[id] — delete tour
-export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { id } = await params;
     
@@ -131,9 +138,10 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ id: str
     }
 
     await prisma.tour.delete({ where: { id } });
+    revalidatePath('/', 'layout');
     return Response.json({ success: true });
   } catch (err: any) {
     console.error('Error deleting tour:', err);
-    return Response.json({ success: false, error: 'Failed to delete tour', details: err.message }, { status: 500 });
+    return Response.json({ success: false, error: 'Failed to delete tour' }, { status: 500 });
   }
 }

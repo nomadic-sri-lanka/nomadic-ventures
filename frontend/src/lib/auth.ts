@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 
 export interface AdminTokenPayload {
   id: string;
@@ -8,13 +8,28 @@ export interface AdminTokenPayload {
   role: string;
 }
 
+function readCookieFromHeader(cookieHeader: string | null, name: string): string | undefined {
+  if (!cookieHeader) return undefined;
+  const prefix = `${name}=`;
+  for (const part of cookieHeader.split(';')) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      return decodeURIComponent(trimmed.slice(prefix.length));
+    }
+  }
+  return undefined;
+}
+
 /**
- * Verifies the JWT from the Authorization header.
- * Returns the decoded payload if valid, or null if missing/invalid/expired.
- * Use this inside protected API route handlers.
+ * Verifies the admin JWT from the HttpOnly `admin_token` cookie.
+ * Accepts either a NextRequest or a standard Web Request so every
+ * protected API route handler can enforce defense-in-depth auth.
  */
-export function verifyToken(request: NextRequest): AdminTokenPayload | null {
-  const token = request.cookies.get('admin_token')?.value;
+export function verifyToken(request: Request | NextRequest): AdminTokenPayload | null {
+  const token =
+    'cookies' in request && typeof request.cookies?.get === 'function'
+      ? request.cookies.get('admin_token')?.value
+      : readCookieFromHeader(request.headers.get('cookie'), 'admin_token');
 
   if (!token) {
     return null;
@@ -24,7 +39,9 @@ export function verifyToken(request: NextRequest): AdminTokenPayload | null {
     if (!process.env.JWT_SECRET) {
       throw new Error('JWT_SECRET environment variable is not set');
     }
-    const decoded = jwt.verify(token, process.env.JWT_SECRET) as AdminTokenPayload;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ['HS256'],
+    }) as AdminTokenPayload;
     return decoded;
   } catch {
     return null;

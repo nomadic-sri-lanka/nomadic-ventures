@@ -1,4 +1,6 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
+import { verifyToken, unauthorizedResponse } from '@/lib/auth';
 
 // GET /api/admin/tours/categories
 export async function GET() {
@@ -23,11 +25,14 @@ export async function GET() {
 
 // POST /api/admin/tours/categories
 export async function POST(request: Request) {
+  if (!verifyToken(request)) return unauthorizedResponse();
+
   try {
     const { name, slug, description, destinations, image } = await request.json();
     const cat = await prisma.tourCategory.create({
       data: { name, slug, description, destinations, image },
     });
+    revalidatePath('/', 'layout');
     return Response.json({ success: true, category: cat });
   } catch (err) {
     console.error(err);
