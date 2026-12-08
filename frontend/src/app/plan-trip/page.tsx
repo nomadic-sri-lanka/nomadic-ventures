@@ -381,7 +381,7 @@ export default function Page() {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.7 }}
             onSubmit={handleSubmit}
-            className="md:col-span-7 p-6 md:p-12 rounded-[32px] border"
+            className="md:col-span-7 min-w-0 p-6 md:p-12 rounded-[32px] border"
             style={{
               background:
                 "linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
@@ -449,7 +449,7 @@ export default function Page() {
                 required
               />
 
-              <div>
+              <div className="min-w-0">
                 <FieldLabel>No of guests *</FieldLabel>
                 <div className="grid grid-cols-3 gap-2">
                   <SelectField
@@ -479,7 +479,7 @@ export default function Page() {
                 </div>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <FieldLabel>Location *</FieldLabel>
                 <div className="grid grid-cols-2 gap-2">
                   {["Sri Lanka", "Maldives"].map((loc) => (
@@ -520,7 +520,7 @@ export default function Page() {
                 min={new Date().toISOString().split("T")[0]}
               />
 
-              <div>
+              <div className="min-w-0">
                 <SelectField
                   label="No of nights *"
                   value={form.noOfNights}
@@ -623,7 +623,7 @@ export default function Page() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.7, delay: 0.1 }}
-            className="md:col-span-5 flex flex-col gap-4"
+            className="md:col-span-5 min-w-0 flex flex-col gap-4"
           >
             <div
               className="p-8 rounded-[32px] border"
@@ -1141,10 +1141,10 @@ function Field({
   max?: string;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <FieldLabel>{label}</FieldLabel>
       <div
-        className="flex items-center gap-3 px-5 py-3.5 rounded-[18px] border"
+        className="flex items-center gap-3 px-5 py-3.5 rounded-[18px] border min-w-0 overflow-hidden"
         style={{
           background: "rgba(7,18,14,0.5)",
           borderColor: "rgba(255,255,255,0.14)",
@@ -1166,7 +1166,7 @@ function Field({
           title={title}
           min={min}
           max={max}
-          className="bg-transparent outline-none flex-1 placeholder:text-white/35 text-white [color-scheme:dark]"
+          className="bg-transparent outline-none flex-1 min-w-0 w-full placeholder:text-white/35 text-white [color-scheme:dark]"
           style={{ fontSize: 14 }}
         />
       </div>
@@ -1191,11 +1191,17 @@ function SelectField({
   className?: string;
   required?: boolean;
 }) {
+  const selectedOpt = options.find(
+    (opt) => (typeof opt === "string" ? opt : opt.value) === value
+  );
+  const selectedLabel =
+    typeof selectedOpt === "string" ? selectedOpt : selectedOpt?.label ?? value;
+
   return (
-    <div className={className}>
+    <div className={`min-w-0 ${className ?? ""}`}>
       {label && <FieldLabel>{label}</FieldLabel>}
       <div
-        className="flex items-center gap-3 px-5 py-3.5 rounded-[18px] border"
+        className="flex items-center gap-3 px-4 py-3.5 rounded-[18px] border min-w-0 overflow-hidden"
         style={{
           background: "rgba(7,18,14,0.5)",
           borderColor: "rgba(255,255,255,0.14)",
@@ -1209,9 +1215,10 @@ function SelectField({
         )}
         <select
           value={value}
+          title={selectedLabel}
           onChange={(e) => onChange(e.target.value)}
           required={required}
-          className="bg-transparent outline-none flex-1 text-white appearance-none cursor-pointer"
+          className="bg-transparent outline-none flex-1 min-w-0 w-full truncate text-white appearance-none cursor-pointer"
           style={{ fontSize: 14 }}
         >
           {options.map((opt) => {
