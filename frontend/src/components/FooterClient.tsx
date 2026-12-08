@@ -177,7 +177,7 @@ export function FooterClient({
                   {[
                     { name: "Travel in Comfort", link: "/travel-in-comfort" },
                     { name: "Why Nomadic", link: "/why-nomadic" },
-                    { name: "Plan my trip", link: "/plan-trip" },
+                    { name: "Let's Connect", link: "/plan-trip" },
                   ].map((item) => (
                     <li key={item.name}>
                       <a href={item.link} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>
@@ -224,7 +224,7 @@ export function FooterClient({
                   {[
                     { name: "Travel in Comfort", link: "/travel-in-comfort" },
                     { name: "Why Nomadic", link: "/why-nomadic" },
-                    { name: "Plan my trip", link: "/plan-trip" },
+                    { name: "Let's Connect", link: "/plan-trip" },
                   ].map((item) => (
                     <li key={item.name}>
                       <a href={item.link} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>

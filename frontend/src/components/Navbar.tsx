@@ -51,7 +51,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
             <div className="p-5" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
               <button onClick={() => go("/plan-trip")} className="w-full py-4 rounded-2xl text-white"
                 style={{ background: "linear-gradient(135deg,#F4B942 0%,#7BC8A4 100%)", fontSize: 13, letterSpacing: "0.1em", fontFamily: "'Clash Display',sans-serif" }}>
-                PLAN MY TRIP
+                LET&apos;S CONNECT
               </button>
             </div>
           </motion.div>
@@ -159,7 +159,7 @@ export function Navbar({ accent = "#F4B942", glow = "rgba(244,185,66,0.35)", sol
                 whiteSpace: "nowrap",
               }}
             >
-              PLAN MY TRIP
+              LET&apos;S CONNECT
             </motion.button>
 
             <button

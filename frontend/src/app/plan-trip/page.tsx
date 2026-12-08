@@ -12,31 +12,118 @@ import {
   Plus,
   Minus,
   Check,
+  MapPin,
+  Globe,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { COUNTRIES } from "@/lib/countries";
 
-const CHANNELS = [
+interface ContactChannel {
+  icon: typeof Mail;
+  label: string;
+  value: string;
+  note: string;
+  accent: string;
+  href: string;
+  external?: boolean;
+  secondaryAction?: {
+    label: string;
+    href: string;
+    external?: boolean;
+  };
+}
+
+const SRI_LANKA_OFFICE = {
+  title: "Nomadic Ventures – Sri Lanka",
+  addressLines: [
+    "No 6/12, 3rd Lane, Nawala Road,",
+    "Rajagiriya, Sri Lanka.",
+  ],
+};
+
+const CONTACT_CHANNELS: ContactChannel[] = [
   {
-    icon: MessageCircle,
-    label: "WhatsApp",
-    value: process.env.NEXT_PUBLIC_WHATSAPP_DISPLAY || "+94 77 17 66 134",
-    note: "Fastest · 24/7 concierge",
-    accent: "#25D366",
+    icon: Mail,
+    label: "Email",
+    value: "info@nomadicsrilanka.com",
+    note: "Direct studio inbox",
+    accent: "#89F3FF",
+    href: "mailto:info@nomadicsrilanka.com",
   },
   {
     icon: Phone,
-    label: "Direct line",
-    value: "+94 112 474 472",
-    note: "Mon–Sat · 08:00–20:00 IST",
+    label: "Office Line",
+    value: "0094 112 474 472",
+    note: "Sri Lanka Head Office",
     accent: "#F4B942",
+    href: "tel:+94112474472",
   },
   {
-    icon: Mail,
-    label: "Studio email",
-    value: "info@nomadicsrilanka.com",
-    note: "Reply within 4 hours",
+    icon: MessageCircle,
+    label: "Call / WhatsApp",
+    value: "0094 77 17 66 134",
+    note: "Available on Call & WhatsApp",
+    accent: "#25D366",
+    href: "https://wa.me/94771766134",
+    external: true,
+    secondaryAction: {
+      label: "Call",
+      href: "tel:+94771766134",
+    },
+  },
+  {
+    icon: MessageCircle,
+    label: "WhatsApp",
+    value: "0094 77 11 56 646",
+    note: "Dedicated WhatsApp desk",
+    accent: "#25D366",
+    href: "https://wa.me/94771156646",
+    external: true,
+  },
+];
+
+interface Representative {
+  region: string;
+  name: string;
+  email: string;
+  addressLines: string[];
+  accent: string;
+  phone?: {
+    display: string;
+    note: string;
+    telHref: string;
+    whatsappHref: string;
+  };
+}
+
+const REPRESENTATIVES: Representative[] = [
+  {
+    region: "Spain",
+    name: "Jerom Hiran",
+    email: "hiran@nomadicsrilanka.com",
+    addressLines: [
+      "Calle Almazan 28,",
+      "28011 Madrid,",
+      "España",
+    ],
+    accent: "#F4B942",
+    phone: {
+      display: "0034 617 90 66 43",
+      note: "Call / WhatsApp",
+      telHref: "tel:+34617906643",
+      whatsappHref: "https://wa.me/34617906643",
+    },
+  },
+  {
+    region: "Czech Republic & Slovakia",
+    name: "Petra Pilařová",
+    email: "petracz@nomadicsrilanka.com",
+    addressLines: [
+      "Diamantová 854/1,",
+      "Plzeň, CZ-31200,",
+      "Czech Republic.",
+    ],
     accent: "#89F3FF",
   },
 ];
@@ -211,7 +298,7 @@ export default function Page() {
           >
             <span>HOME</span>
             <span style={{ color: "#F4B942" }}>›</span>
-            <span>CONTACT</span>
+            <span>LET&apos;S CONNECT</span>
           </motion.div>
 
           <div className="grid md:grid-cols-12 gap-12 items-end mt-10">
@@ -237,7 +324,7 @@ export default function Page() {
                     color: "#F4B942",
                   }}
                 >
-                  THE CONCIERGE DESK
+                  CONTACT US
                 </span>
               </motion.div>
               <motion.h1
@@ -251,7 +338,7 @@ export default function Page() {
                   letterSpacing: "-0.04em",
                 }}
               >
-                Let's design{" "}
+                Let&apos;s{" "}
                 <span
                   style={{
                     background:
@@ -261,9 +348,8 @@ export default function Page() {
                     fontStyle: "italic",
                   }}
                 >
-                  your next
-                </span>{" "}
-                quiet escape.
+                  connect.
+                </span>
               </motion.h1>
               <motion.p
                 initial={{ opacity: 0, y: 10 }}
@@ -276,17 +362,17 @@ export default function Page() {
                   color: "rgba(255,255,255,0.72)",
                 }}
               >
-                Tell us a little about the trip you're imagining. A real
-                designer — not a chatbot — will reply within four hours with a
-                considered first draft.
+                Tell us a little about the journey you&apos;re imagining — or
+                reach our Sri Lanka head office and European representatives
+                directly.
               </motion.p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Form + channels */}
-      <section className="max-w-[1400px] mx-auto px-8 pb-32">
+      {/* Form + Contact us */}
+      <section className="max-w-[1400px] mx-auto px-6 md:px-8 pb-20">
         <div className="grid md:grid-cols-12 gap-8">
           {/* Form */}
           <motion.form
@@ -531,7 +617,7 @@ export default function Page() {
             )}
           </motion.form>
 
-          {/* Channels */}
+          {/* Contact us — Sri Lanka Head Office */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -555,7 +641,7 @@ export default function Page() {
                   color: "#F4B942",
                 }}
               >
-                PREFER TO TALK?
+                CONTACT US
               </div>
               <div
                 style={{
@@ -566,80 +652,343 @@ export default function Page() {
                   letterSpacing: "-0.01em",
                 }}
               >
-                Three ways to reach a designer directly.
+                {SRI_LANKA_OFFICE.title}
+              </div>
+              <div
+                className="mt-5 pt-5 border-t flex items-start gap-3"
+                style={{ borderColor: "rgba(255,255,255,0.10)" }}
+              >
+                <div
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+                  style={{
+                    background: "rgba(244,185,66,0.12)",
+                    border: "1px solid rgba(244,185,66,0.3)",
+                  }}
+                >
+                  <MapPin className="w-4 h-4" style={{ color: "#F4B942" }} />
+                </div>
+                <address
+                  className="not-italic"
+                  style={{
+                    fontSize: 14,
+                    lineHeight: 1.65,
+                    color: "rgba(255,255,255,0.78)",
+                  }}
+                >
+                  {SRI_LANKA_OFFICE.addressLines.map((line) => (
+                    <div key={line}>{line}</div>
+                  ))}
+                </address>
               </div>
             </div>
 
-            {CHANNELS.map((ch, i) => {
+            {CONTACT_CHANNELS.map((ch, i) => {
               const Icon = ch.icon;
               return (
-                <motion.a
-                  href="#"
-                  key={ch.label}
+                <motion.div
+                  key={`${ch.label}-${ch.value}`}
                   initial={{ opacity: 0, x: 20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.5, delay: 0.15 + i * 0.07 }}
-                  className="group flex items-center gap-5 p-6 rounded-[24px] border transition-colors hover:bg-white/5"
+                  transition={{ duration: 0.5, delay: 0.12 + i * 0.06 }}
+                  className="group flex items-center gap-4 p-5 rounded-[24px] border transition-colors hover:bg-white/[0.06]"
                   style={{
                     background: "rgba(255,255,255,0.04)",
                     borderColor: "rgba(255,255,255,0.10)",
                   }}
                 >
-                  <div
-                    className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-                    style={{
-                      background: `${ch.accent}1f`,
-                      border: `1px solid ${ch.accent}55`,
-                    }}
+                  <a
+                    href={ch.href}
+                    target={ch.external ? "_blank" : undefined}
+                    rel={ch.external ? "noopener noreferrer" : undefined}
+                    className="flex items-center gap-4 flex-1 min-w-0"
                   >
-                    <Icon className="w-5 h-5" style={{ color: ch.accent }} />
+                    <div
+                      className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                      style={{
+                        background: `${ch.accent}1f`,
+                        border: `1px solid ${ch.accent}55`,
+                      }}
+                    >
+                      <Icon className="w-5 h-5" style={{ color: ch.accent }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div
+                        style={{
+                          fontSize: 10,
+                          letterSpacing: "0.28em",
+                          color: "rgba(255,255,255,0.5)",
+                        }}
+                      >
+                        {ch.label.toUpperCase()}
+                      </div>
+                      <div
+                        className="mt-1 truncate"
+                        style={{
+                          fontFamily: "'Clash Display', sans-serif",
+                          fontSize: 18,
+                          color: "white",
+                        }}
+                      >
+                        {ch.value}
+                      </div>
+                      <div
+                        className="mt-0.5"
+                        style={{
+                          fontSize: 11,
+                          color: "rgba(255,255,255,0.5)",
+                        }}
+                      >
+                        {ch.note}
+                      </div>
+                    </div>
+                  </a>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {ch.secondaryAction && (
+                      <a
+                        href={ch.secondaryAction.href}
+                        target={ch.secondaryAction.external ? "_blank" : undefined}
+                        rel={ch.secondaryAction.external ? "noopener noreferrer" : undefined}
+                        className="px-3 py-1.5 rounded-full border text-xs transition-colors hover:bg-white/10"
+                        style={{
+                          borderColor: "rgba(255,255,255,0.18)",
+                          color: "rgba(255,255,255,0.85)",
+                          letterSpacing: "0.08em",
+                        }}
+                      >
+                        {ch.secondaryAction.label}
+                      </a>
+                    )}
+                    <a
+                      href={ch.href}
+                      target={ch.external ? "_blank" : undefined}
+                      rel={ch.external ? "noopener noreferrer" : undefined}
+                      aria-label={`${ch.label}: ${ch.value}`}
+                      className="w-10 h-10 rounded-full flex items-center justify-center border transition-colors hover:bg-white/10"
+                      style={{
+                        borderColor: "rgba(255,255,255,0.15)",
+                        color: "rgba(255,255,255,0.75)",
+                      }}
+                    >
+                      <ArrowUpRight className="w-4 h-4" />
+                    </a>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div
-                      style={{
-                        fontSize: 10,
-                        letterSpacing: "0.3em",
-                        color: "rgba(255,255,255,0.5)",
-                      }}
-                    >
-                      {ch.label.toUpperCase()}
-                    </div>
-                    <div
-                      className="mt-1 truncate"
-                      style={{
-                        fontFamily: "'Clash Display', sans-serif",
-                        fontSize: 19,
-                        color: "white",
-                      }}
-                    >
-                      {ch.value}
-                    </div>
-                    <div
-                      className="mt-1"
-                      style={{
-                        fontSize: 11,
-                        color: "rgba(255,255,255,0.5)",
-                      }}
-                    >
-                      {ch.note}
-                    </div>
-                  </div>
-                  <motion.div
-                    whileHover={{ rotate: 45 }}
-                    transition={{ duration: 0.35 }}
-                    className="w-10 h-10 rounded-full flex items-center justify-center border shrink-0"
-                    style={{
-                      borderColor: "rgba(255,255,255,0.15)",
-                      color: "rgba(255,255,255,0.7)",
-                    }}
-                  >
-                    <ArrowUpRight className="w-4 h-4" />
-                  </motion.div>
-                </motion.a>
+                </motion.div>
               );
             })}
           </motion.div>
+        </div>
+      </section>
+
+      {/* Our Representatives */}
+      <section className="max-w-[1400px] mx-auto px-6 md:px-8 pb-28">
+        <div
+          className="border-t pt-20"
+          style={{ borderColor: "rgba(255,255,255,0.08)" }}
+        >
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="h-px w-8" style={{ background: "#F4B942" }} />
+                <span
+                  style={{
+                    fontSize: 11,
+                    letterSpacing: "0.35em",
+                    color: "#F4B942",
+                  }}
+                >
+                  GLOBAL PRESENCE
+                </span>
+              </div>
+              <h2
+                style={{
+                  fontFamily: "'Clash Display', sans-serif",
+                  fontSize: "clamp(32px, 4vw, 52px)",
+                  lineHeight: 1.05,
+                  letterSpacing: "-0.02em",
+                  color: "white",
+                }}
+              >
+                Our{" "}
+                <span
+                  style={{
+                    background:
+                      "linear-gradient(120deg, #F4B942, #ffffff, #89F3FF)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    fontStyle: "italic",
+                  }}
+                >
+                  Representatives
+                </span>
+              </h2>
+            </div>
+            <p
+              className="max-w-md"
+              style={{
+                fontSize: 14,
+                lineHeight: 1.7,
+                color: "rgba(255,255,255,0.58)",
+              }}
+            >
+              Connect directly with our regional representatives across Europe
+              for travel agency partnerships and private journey planning.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {REPRESENTATIVES.map((rep, i) => (
+              <motion.div
+                key={rep.region}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.6, delay: i * 0.1 }}
+                className="p-8 rounded-[28px] border flex flex-col justify-between gap-6"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+                  borderColor: "rgba(255,255,255,0.10)",
+                }}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-4 mb-5">
+                    <span
+                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full"
+                      style={{
+                        background: `${rep.accent}18`,
+                        border: `1px solid ${rep.accent}45`,
+                        color: rep.accent,
+                        fontSize: 10,
+                        letterSpacing: "0.24em",
+                        fontFamily: "'Clash Display', sans-serif",
+                      }}
+                    >
+                      <Globe className="w-3.5 h-3.5" />
+                      {rep.region.toUpperCase()}
+                    </span>
+                  </div>
+
+                  <h3
+                    style={{
+                      fontFamily: "'Clash Display', sans-serif",
+                      fontSize: 28,
+                      lineHeight: 1.15,
+                      color: "white",
+                      letterSpacing: "-0.01em",
+                    }}
+                  >
+                    {rep.name}
+                  </h3>
+
+                  <div className="mt-6 space-y-4">
+                    <div className="flex items-start gap-3">
+                      <MapPin
+                        className="w-4 h-4 shrink-0 mt-1"
+                        style={{ color: rep.accent }}
+                      />
+                      <address
+                        className="not-italic"
+                        style={{
+                          fontSize: 14,
+                          lineHeight: 1.65,
+                          color: "rgba(255,255,255,0.72)",
+                        }}
+                      >
+                        {rep.addressLines.map((line) => (
+                          <div key={line}>{line}</div>
+                        ))}
+                      </address>
+                    </div>
+
+                    <a
+                      href={`mailto:${rep.email}`}
+                      className="flex items-center gap-3 text-white/85 hover:text-[#F4B942] transition-colors"
+                      style={{ fontSize: 14 }}
+                    >
+                      <Mail
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: rep.accent }}
+                      />
+                      <span className="truncate">{rep.email}</span>
+                    </a>
+
+                    {rep.phone && (
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <a
+                          href={rep.phone.telHref}
+                          className="inline-flex items-center gap-2.5 text-white/85 hover:text-[#F4B942] transition-colors"
+                          style={{ fontSize: 14 }}
+                        >
+                          <Phone
+                            className="w-4 h-4 shrink-0"
+                            style={{ color: rep.accent }}
+                          />
+                          <span>{rep.phone.display}</span>
+                        </a>
+                        <span
+                          style={{
+                            fontSize: 11,
+                            color: "rgba(255,255,255,0.45)",
+                          }}
+                        >
+                          ({rep.phone.note})
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div
+                  className="pt-5 border-t flex flex-wrap items-center gap-3"
+                  style={{ borderColor: "rgba(255,255,255,0.08)" }}
+                >
+                  <a
+                    href={`mailto:${rep.email}`}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs transition-colors hover:bg-white/10"
+                    style={{
+                      borderColor: "rgba(255,255,255,0.16)",
+                      color: "white",
+                      letterSpacing: "0.08em",
+                    }}
+                  >
+                    <Mail className="w-3.5 h-3.5" style={{ color: rep.accent }} />
+                    Email
+                  </a>
+                  {rep.phone && (
+                    <>
+                      <a
+                        href={rep.phone.telHref}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs transition-colors hover:bg-white/10"
+                        style={{
+                          borderColor: "rgba(255,255,255,0.16)",
+                          color: "white",
+                          letterSpacing: "0.08em",
+                        }}
+                      >
+                        <Phone className="w-3.5 h-3.5" style={{ color: "#F4B942" }} />
+                        Call
+                      </a>
+                      <a
+                        href={rep.phone.whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs transition-colors hover:bg-white/10"
+                        style={{
+                          borderColor: "rgba(37,211,102,0.35)",
+                          color: "#25D366",
+                          letterSpacing: "0.08em",
+                        }}
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        WhatsApp
+                      </a>
+                    </>
+                  )}
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
