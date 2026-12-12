@@ -130,7 +130,9 @@ export function Navbar({ accent = "#F4B942", glow = "rgba(244,185,66,0.35)", sol
                 href={item.to}
                 suppressHydrationWarning
                 className={`px-3 py-2 rounded-xl whitespace-nowrap transition-colors duration-200 ${
-                  pathname === item.to
+                  (item.to === "/"
+                    ? pathname === "/"
+                    : pathname === item.to || pathname.startsWith(`${item.to}/`))
                     ? "text-white bg-white/10"
                     : "text-white/65 hover:text-white hover:bg-white/[0.06]"
                 }`}

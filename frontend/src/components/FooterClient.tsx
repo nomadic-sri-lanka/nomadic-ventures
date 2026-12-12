@@ -152,7 +152,7 @@ export function FooterClient({
                 <ul className="space-y-4">
                   {tourCategories.map((cat) => (
                     <li key={cat.id || cat.slug}>
-                      <a href={`/journeys?category=${cat.slug}`} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>
+                      <a href={`/journeys/${cat.slug}`} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>
                         {cat.name}
                         <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-all" />
                       </a>
@@ -164,7 +164,7 @@ export function FooterClient({
                 <ul className="space-y-4">
                   {resortCategories.map((cat) => (
                     <li key={cat.id || cat.slug}>
-                      <a href={`/maldives-resort?category=${cat.slug}`} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>
+                      <a href={`/maldives-resort/${cat.slug}`} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>
                         {cat.name}
                         <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-all" />
                       </a>
@@ -197,7 +197,7 @@ export function FooterClient({
                 <ul className="space-y-4">
                   {tourCategories.map((cat) => (
                     <li key={cat.id || cat.slug}>
-                      <a href={`/journeys?category=${cat.slug}`} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>
+                      <a href={`/journeys/${cat.slug}`} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>
                         {cat.name}
                         <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
                       </a>
@@ -210,7 +210,7 @@ export function FooterClient({
                 <ul className="space-y-4">
                   {resortCategories.map((cat) => (
                     <li key={cat.id || cat.slug}>
-                      <a href={`/maldives-resort?category=${cat.slug}`} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>
+                      <a href={`/maldives-resort/${cat.slug}`} className="text-white/60 hover:text-[#d4af37] transition-colors flex items-center gap-2 group" style={{ fontSize: 15 }}>
                         {cat.name}
                         <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
                       </a>

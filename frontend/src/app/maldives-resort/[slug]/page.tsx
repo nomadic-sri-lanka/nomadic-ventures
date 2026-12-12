@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import { resolveLiveOffer } from '@/lib/offers';
 import { ResortClientContent } from './ResortClientContent';
+import { MaldivesClient } from '../MaldivesClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,22 @@ export async function generateMetadata({
     });
 
     if (!resort) {
+      const category = await prisma.resortCategory.findUnique({
+        where: { slug: decodedSlug },
+        select: { name: true, slug: true, description: true },
+      });
+
+      if (category) {
+        const catDescription = category.description
+          ? category.description.replace(/\s+/g, ' ').trim().slice(0, 155)
+          : `Explore handpicked ${category.name} resorts across the Maldives curated by Nomadic Ventures.`;
+        return {
+          title: `${category.name} — Maldives Resorts`,
+          description: catDescription,
+          alternates: { canonical: `/maldives-resort/${encodeURIComponent(category.slug)}` },
+        };
+      }
+
       return { title: 'Maldives Resort' };
     }
 
@@ -73,6 +90,24 @@ export default async function ResortPage({ params }: { params: Promise<{ slug: s
   });
 
   if (!dbR) {
+    // Support clean category URLs like /maldives-resort/diving-snorkeling
+    if (!isUUID) {
+      const category = await prisma.resortCategory.findUnique({
+        where: { slug: decodedSlug },
+        select: { slug: true },
+      });
+      if (category) {
+        const settings = await prisma.siteSettings.findUnique({
+          where: { key: 'maldives_hero_image' },
+        });
+        return (
+          <MaldivesClient
+            maldivesHeroImage={settings?.value || undefined}
+            initialCategory={category.slug}
+          />
+        );
+      }
+    }
     return <ResortClientContent resort={null} relatedResorts={[]} />;
   }
 
