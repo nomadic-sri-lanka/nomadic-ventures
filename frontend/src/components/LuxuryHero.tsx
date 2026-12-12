@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Instagram,
   Facebook,
-  Linkedin,
   Music2,
   MapPin,
 } from "lucide-react";
@@ -41,6 +40,8 @@ export function LuxuryHero({ heroImage }: { heroImage?: string }) {
           src={heroImage || SL.image}
           alt="Sri Lanka"
           className="w-full h-full object-cover"
+          loading="eager"
+          fetchPriority="high"
         />
         <div className="absolute inset-0" style={{ background: SL.overlay }} />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,0,0,0)_0%,_rgba(0,0,0,0.5)_100%)]" />
@@ -61,7 +62,6 @@ export function LuxuryHero({ heroImage }: { heroImage?: string }) {
           { Icon: Facebook, link: "https://www.facebook.com/NomadicVenturesSriLanka/" },
           { Icon: Instagram, link: "https://www.instagram.com/nomadic_ventures_srilanka/" },
           { Icon: Music2, link: "https://www.tiktok.com/@nomadic.ventures.s?lang=en" },
-          { Icon: Linkedin, link: "#" },
         ].map(({ Icon, link }, i) => (
           <motion.a
             key={i}

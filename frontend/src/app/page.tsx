@@ -10,18 +10,32 @@ import { Testimonials } from "@/components/Testimonials";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function Page() {
-  const dbTours = await prisma.tour.findMany({
-    take: 6,
-    include: {
-      categories: { include: { category: true } },
-      media: true,
-      offers: true,
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const [dbTours, dbCategories, settings, dbReviews] = await Promise.all([
+    prisma.tour.findMany({
+      take: 6,
+      include: {
+        categories: { include: { category: true } },
+        media: true,
+        offers: true,
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.tourCategory.findMany({
+      take: 6,
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.siteSettings.findMany({
+      where: {
+        key: { in: ["homepage_hero_image", "transport_hero_image", "journey_cta_image"] },
+      },
+    }),
+    prisma.review.findMany({
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
 
   const featuredTours = dbTours.map((t: any) => ({
     name: t.name,
@@ -34,11 +48,6 @@ export default async function Page() {
     offer: resolveLiveOffer(t.offers),
   }));
 
-  const dbCategories = await prisma.tourCategory.findMany({
-    take: 6,
-    orderBy: { createdAt: "desc" },
-  });
-
   const featuredCategories = dbCategories.map((c: any) => ({
     name: c.name,
     tourTag: c.slug,
@@ -47,17 +56,9 @@ export default async function Page() {
     tags: c.destinations ? c.destinations.split(',').map((d: string) => d.trim()).slice(0, 3) : [],
   }));
 
-  const settings = await prisma.siteSettings.findMany({
-    where: { key: { in: ["homepage_hero_image", "transport_hero_image", "journey_cta_image"] } }
-  });
-
   const homepageHeroImage = settings.find(s => s.key === "homepage_hero_image")?.value || "https://images.unsplash.com/photo-1566296314736-6eaac1ca0cb9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1600";
   const transportHeroImage = settings.find(s => s.key === "transport_hero_image")?.value || "https://images.unsplash.com/photo-1549424883-93666b3b05a7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1600";
   const journeyCtaImage = settings.find(s => s.key === "journey_cta_image")?.value || "https://images.unsplash.com/photo-1746131272871-6058227a3f5a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=2000";
-
-  const dbReviews = await prisma.review.findMany({
-    orderBy: { createdAt: "desc" },
-  });
 
   let featuredReview: (typeof dbReviews)[number] | null = null;
   const standardReviews: (typeof dbReviews)[number][] = [];

@@ -4,7 +4,7 @@ import { resolveLiveOffer } from '@/lib/offers';
 import { ResortClientContent } from './ResortClientContent';
 import { MaldivesClient } from '../MaldivesClient';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
