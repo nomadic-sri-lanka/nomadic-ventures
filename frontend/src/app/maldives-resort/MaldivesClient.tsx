@@ -1,6 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, useEffect, useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { slugify, parseDefinitionList } from "@/lib/utils";
 import {
@@ -36,12 +36,14 @@ type Collection = {
 };
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
-export function MaldivesClient({ maldivesHeroImage }: { maldivesHeroImage?: string }) {
+function MaldivesClientInner({ maldivesHeroImage }: { maldivesHeroImage?: string }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const navigate = (path: string) => router.push(path);
+  const categoryParam = searchParams.get("category");
 
-  // Merge the dynamic hero images if they exist
-  const [heroId, setHeroId] = useState("overwater");
+  // Track the currently selected collection (synced with ?category=<slug>)
+  const [heroId, setHeroId] = useState(categoryParam || "overwater");
 
   // Fix hydration mismatch for random particles
   const [particles, setParticles] = useState<any[]>([]);
@@ -81,40 +83,88 @@ export function MaldivesClient({ maldivesHeroImage }: { maldivesHeroImage?: stri
     fetchCats();
   }, []);
 
-  const COLLECTIONS = dbCategories
-    .filter(cat => cat.resorts && cat.resorts.length > 0)
-    .map((cat, idx) => {
-    const num = (idx + 1).toString().padStart(2, '0');
-    const categoryResorts = cat.resorts ? cat.resorts.map((mapping: any) => {
-      const resort = mapping.resort || mapping;
-      const displayMedia = resort.media?.find((m: any) => m.type === "card") || resort.media?.find((m: any) => m.type === "hero") || resort.media?.find((m: any) => m.type === "gallery") || resort.media?.[0];
-      return {
-        name: resort.name,
-        slug: resort.slug,
-        atoll: resort.location || "Maldives",
-        image: displayMedia ? `${displayMedia.url}` : "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1000",
-        price: resort.price || "On Request",
-        offer: resolveLiveOffer(resort.offers),
-      }
-    }).sort((a: any, b: any) => a.name.localeCompare(b.name)) : [];
+  const COLLECTIONS = useMemo(
+    () =>
+      dbCategories
+        .filter((cat) => cat.resorts && cat.resorts.length > 0)
+        .map((cat, idx) => {
+          const num = (idx + 1).toString().padStart(2, "0");
+          const categoryResorts = cat.resorts
+            ? cat.resorts
+                .map((mapping: any) => {
+                  const resort = mapping.resort || mapping;
+                  const displayMedia =
+                    resort.media?.find((m: any) => m.type === "card") ||
+                    resort.media?.find((m: any) => m.type === "hero") ||
+                    resort.media?.find((m: any) => m.type === "gallery") ||
+                    resort.media?.[0];
+                  return {
+                    name: resort.name,
+                    slug: resort.slug,
+                    atoll: resort.location || "Maldives",
+                    image: displayMedia
+                      ? `${displayMedia.url}`
+                      : "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1000",
+                    price: resort.price || "On Request",
+                    offer: resolveLiveOffer(resort.offers),
+                  };
+                })
+                .sort((a: any, b: any) => a.name.localeCompare(b.name))
+            : [];
 
-    const defaultHero = categoryResorts.length > 0 ? categoryResorts[0].image : "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1800";
+          const defaultHero =
+            categoryResorts.length > 0
+              ? categoryResorts[0].image
+              : "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1800";
 
-    return {
-      id: cat.slug || cat.id,
-      num,
-      name: cat.name,
-      short: cat.name,
-      blurb: cat.description || cat.blurb || "",
-      hero: defaultHero,
-      count: `${categoryResorts.length} Resort${categoryResorts.length !== 1 ? 's' : ''}`,
-      from: categoryResorts.length > 0 ? `$${categoryResorts[0].price}` : "On Request",
-      duration: "Flexible",
-      vibe: "Collection",
-      highlights: cat.whatDefines ? parseDefinitionList(cat.whatDefines) : (cat.highlights || []),
-      resorts: categoryResorts
-    };
-  });
+          return {
+            id: cat.slug || cat.id,
+            num,
+            name: cat.name,
+            short: cat.name,
+            blurb: cat.description || cat.blurb || "",
+            hero: defaultHero,
+            count: `${categoryResorts.length} Resort${categoryResorts.length !== 1 ? "s" : ""}`,
+            from: categoryResorts.length > 0 ? `$${categoryResorts[0].price}` : "On Request",
+            duration: "Flexible",
+            vibe: "Collection",
+            highlights: cat.whatDefines ? parseDefinitionList(cat.whatDefines) : cat.highlights || [],
+            resorts: categoryResorts,
+          };
+        }),
+    [dbCategories]
+  );
+
+  // Deep-link sync: when ?category=<slug> is in the URL (e.g. from Footer or shared link),
+  // activate that collection, update browser tab title, and smoothly scroll to it.
+  useEffect(() => {
+    if (isLoadingCategories || COLLECTIONS.length === 0) return;
+
+    if (!categoryParam) {
+      document.title = "Maldives Resorts | Nomadic Ventures";
+      return;
+    }
+
+    const matched = COLLECTIONS.find((c) => c.id === categoryParam);
+    if (!matched) {
+      document.title = "Maldives Resorts | Nomadic Ventures";
+      return;
+    }
+
+    setHeroId(matched.id);
+    document.title = `${matched.name} — Maldives Resorts | Nomadic Ventures`;
+
+    const raf = requestAnimationFrame(() => {
+      document.getElementById(`col-${matched.id}`)?.scrollIntoView({ behavior: "smooth" });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [categoryParam, isLoadingCategories, COLLECTIONS]);
+
+  const handleSelectCollection = (slug: string) => {
+    setHeroId(slug);
+    router.push(`/maldives-resort?category=${encodeURIComponent(slug)}`, { scroll: false });
+    document.getElementById(`col-${slug}`)?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const allResorts = dbCategories.flatMap(c => c.resorts?.map((r: any) => r.resort || r) || []);
   const uniqueResorts = Array.from(new Map(allResorts.map(r => [r.id || r.name, r])).values()).sort((a: any, b: any) => a.name.localeCompare(b.name));
@@ -332,31 +382,38 @@ export function MaldivesClient({ maldivesHeroImage }: { maldivesHeroImage?: stri
             <Compass className="w-3.5 h-3.5" style={{ color: "#89F3FF" }} />
             JUMP TO
           </div>
-          {COLLECTIONS.map((c) => (
-            <button
-              key={c.id}
-              onClick={(e) => { e.preventDefault(); setHeroId(c.id); document.getElementById(`col-${c.id}`)?.scrollIntoView({ behavior: 'smooth' }); }}
-              className="px-4 py-2.5 rounded-full border whitespace-nowrap transition-all text-white/80 hover:text-white"
-              style={{
-                background: "rgba(137,243,255,0.05)",
-                borderColor: "rgba(137,243,255,0.18)",
-                fontSize: 12,
-                letterSpacing: "0.05em",
-              }}
-            >
-              <span
-                className="mr-2"
+          {COLLECTIONS.map((c) => {
+            const isActive = (categoryParam || heroId) === c.id;
+            return (
+              <button
+                key={c.id}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSelectCollection(c.id);
+                }}
+                className="px-4 py-2.5 rounded-full border whitespace-nowrap transition-all hover:text-white"
                 style={{
-                  fontFamily: "'Clash Display', sans-serif",
-                  color: "#89F3FF",
-                  opacity: 0.7,
+                  background: isActive ? "rgba(137,243,255,0.16)" : "rgba(137,243,255,0.05)",
+                  borderColor: isActive ? "#89F3FF" : "rgba(137,243,255,0.18)",
+                  color: isActive ? "#ffffff" : "rgba(255,255,255,0.8)",
+                  fontSize: 12,
+                  letterSpacing: "0.05em",
                 }}
               >
-                {c.num}
-              </span>
-              {c.short}
-            </button>
-          ))}
+                <span
+                  className="mr-2"
+                  style={{
+                    fontFamily: "'Clash Display', sans-serif",
+                    color: "#89F3FF",
+                    opacity: isActive ? 1 : 0.7,
+                  }}
+                >
+                  {c.num}
+                </span>
+                {c.short}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -375,7 +432,7 @@ export function MaldivesClient({ maldivesHeroImage }: { maldivesHeroImage?: stri
             <div
               key={c.id}
               id={`col-${c.id}`}
-              className="relative w-full py-14 lg:py-28 px-6 lg:px-20 border-b"
+              className="relative w-full py-14 lg:py-28 px-6 lg:px-20 border-b scroll-mt-44"
               style={{ borderColor: "rgba(137,243,255,0.08)" }}
             >
               <div className="relative max-w-[1400px] mx-auto">
@@ -792,5 +849,13 @@ export function MaldivesClient({ maldivesHeroImage }: { maldivesHeroImage?: stri
 
       <Footer />
     </div>
+  );
+}
+
+export function MaldivesClient({ maldivesHeroImage }: { maldivesHeroImage?: string }) {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <MaldivesClientInner maldivesHeroImage={maldivesHeroImage} />
+    </Suspense>
   );
 }

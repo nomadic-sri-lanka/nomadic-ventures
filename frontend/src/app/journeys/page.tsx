@@ -327,15 +327,35 @@ function PageContent() {
   const [search,     setSearch]     = useState("");
 
   useEffect(() => {
-    const param = searchParams.get("category");
-    if (param) setCategoryId(param);
+    setCategoryId(searchParams.get("category") || "all");
   }, [searchParams]);
+
+  const handleCategoryChange = (slug: string) => {
+    setCategoryId(slug);
+    const nextUrl =
+      slug === "all" ? "/journeys" : `/journeys?category=${encodeURIComponent(slug)}`;
+    router.push(nextUrl, { scroll: false });
+  };
+
+  useEffect(() => {
+    if (categoryId === "all") {
+      document.title = "Journeys | Nomadic Ventures";
+      return;
+    }
+    const activeCat = allCategories.find((c) => c.slug === categoryId);
+    document.title = activeCat
+      ? `${activeCat.name} — Journeys | Nomadic Ventures`
+      : "Journeys | Nomadic Ventures";
+  }, [categoryId, allCategories]);
 
   const clearAll = () => {
     setCategoryId("all");
     setDuration("all");
     setSort("featured");
     setSearch("");
+    if (searchParams.get("category")) {
+      router.push("/journeys", { scroll: false });
+    }
   };
 
   const activeFilterCount =
@@ -481,7 +501,7 @@ function PageContent() {
           >
             {/* All Tours pill */}
             <button
-              onClick={() => setCategoryId("all")}
+              onClick={() => handleCategoryChange("all")}
               className="flex items-center gap-2 px-4 py-2 rounded-full transition-all"
               style={{
                 background: categoryId === "all" ? "#F4B942" : "rgba(255,255,255,0.05)",
@@ -496,23 +516,32 @@ function PageContent() {
             </button>
 
             {/* DB category pills */}
-            {allCategories.map((cat) => {
+            {allCategories.map((cat, idx) => {
               const accent = accentForSlug(cat.slug);
               const isActive = categoryId === cat.id;
+              const num = String(idx + 1).padStart(2, "0");
               return (
                 <button
                   key={cat.id}
-                  onClick={() => setCategoryId(cat.id)}
+                  onClick={() => handleCategoryChange(cat.id)}
                   className="flex items-center gap-2 px-4 py-2 rounded-full transition-all"
                   style={{
                     background: isActive ? accent : "rgba(255,255,255,0.05)",
                     border:     isActive ? `1px solid ${accent}` : "1px solid rgba(255,255,255,0.12)",
-                    color:      isActive ? "#07120E" : "rgba(255,255,255,0.7)",
+                    color:      isActive ? "#07120E" : "rgba(255,255,255,0.75)",
                     fontSize: 12.5,
                     letterSpacing: "0.04em",
                   }}
                 >
-                  <Sparkles size={12} />
+                  <span
+                    style={{
+                      fontFamily: "'Clash Display', sans-serif",
+                      color: isActive ? "#07120E" : accent,
+                      opacity: 0.85,
+                    }}
+                  >
+                    {num}
+                  </span>
                   {cat.name}
                 </button>
               );
