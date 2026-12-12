@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const [tours, resorts] = await Promise.all([
+    const [tours, resorts, tourCategories, resortCategories] = await Promise.all([
       prisma.tour.findMany({
         select: { slug: true, updatedAt: true },
         orderBy: { updatedAt: "desc" },
@@ -29,7 +29,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         select: { slug: true, updatedAt: true },
         orderBy: { updatedAt: "desc" },
       }),
+      prisma.tourCategory.findMany({
+        select: { slug: true, updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+      }),
+      prisma.resortCategory.findMany({
+        select: { slug: true, updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+      }),
     ]);
+
+    const tourCategoryRoutes: MetadataRoute.Sitemap = tourCategories.map((cat) => ({
+      url: `${SITE_URL}/journeys/${encodeURIComponent(cat.slug)}`,
+      lastModified: cat.updatedAt,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    }));
+
+    const resortCategoryRoutes: MetadataRoute.Sitemap = resortCategories.map((cat) => ({
+      url: `${SITE_URL}/maldives-resort/${encodeURIComponent(cat.slug)}`,
+      lastModified: cat.updatedAt,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    }));
 
     const tourRoutes: MetadataRoute.Sitemap = tours.map((tour) => ({
       url: `${SITE_URL}/tours/${encodeURIComponent(tour.slug)}`,
@@ -45,7 +67,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-    return [...staticRoutes, ...tourRoutes, ...resortRoutes];
+    return [
+      ...staticRoutes,
+      ...tourCategoryRoutes,
+      ...resortCategoryRoutes,
+      ...tourRoutes,
+      ...resortRoutes,
+    ];
   } catch (err) {
     console.error("Failed to build dynamic sitemap entries:", err);
     return staticRoutes;

@@ -127,7 +127,7 @@ export function SriLankaExperiences({ categories }: { categories?: any[] }) {
                   background: "#111",
                 } as any}
               >
-                <Link href={`/journeys?category=${cat.tourTag}`} className="absolute inset-0 z-0" />
+                <Link href={`/journeys/${cat.tourTag}`} className="absolute inset-0 z-0" />
                 {/* Background Image */}
                 <motion.div
                   className="absolute inset-0 origin-center"
@@ -226,7 +226,7 @@ export function SriLankaExperiences({ categories }: { categories?: any[] }) {
                         </div>
                       )}
 
-                      <Link href={`/journeys?category=${cat.tourTag}`} className="relative z-20">
+                      <Link href={`/journeys/${cat.tourTag}`} className="relative z-20">
                         <motion.button
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}

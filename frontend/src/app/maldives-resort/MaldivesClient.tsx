@@ -36,14 +36,25 @@ type Collection = {
 };
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
-function MaldivesClientInner({ maldivesHeroImage }: { maldivesHeroImage?: string }) {
+function MaldivesClientInner({
+  maldivesHeroImage,
+  initialCategory,
+}: {
+  maldivesHeroImage?: string;
+  initialCategory?: string;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const navigate = (path: string) => router.push(path);
-  const categoryParam = searchParams.get("category");
+  const queryCategory = searchParams.get("category");
 
-  // Track the currently selected collection (synced with ?category=<slug>)
-  const [heroId, setHeroId] = useState(categoryParam || "overwater");
+  // Track the currently selected collection (synced with /maldives-resort/<slug>)
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(
+    () => initialCategory || queryCategory || null
+  );
+  const [heroId, setHeroId] = useState(
+    () => initialCategory || queryCategory || "overwater"
+  );
 
   // Fix hydration mismatch for random particles
   const [particles, setParticles] = useState<any[]>([]);
@@ -135,17 +146,48 @@ function MaldivesClientInner({ maldivesHeroImage }: { maldivesHeroImage?: string
     [dbCategories]
   );
 
-  // Deep-link sync: when ?category=<slug> is in the URL (e.g. from Footer or shared link),
-  // activate that collection, update browser tab title, and smoothly scroll to it.
+  // Upgrade legacy /maldives-resort?category=<slug> URLs to clean /maldives-resort/<slug>
+  useEffect(() => {
+    if (queryCategory) {
+      setSelectedCategory(queryCategory);
+      setHeroId(queryCategory);
+      window.history.replaceState(
+        null,
+        "",
+        `/maldives-resort/${encodeURIComponent(queryCategory)}`
+      );
+    } else if (initialCategory) {
+      setSelectedCategory(initialCategory);
+      setHeroId(initialCategory);
+    }
+  }, [initialCategory, queryCategory]);
+
+  // Keep Browser Back/Forward in sync with /maldives-resort and /maldives-resort/<slug>
+  useEffect(() => {
+    const syncFromLocation = () => {
+      const match = window.location.pathname.match(/^\/maldives-resort\/([^/]+)\/?$/);
+      if (match) {
+        const slug = decodeURIComponent(match[1]);
+        setSelectedCategory(slug);
+        setHeroId(slug);
+      } else {
+        setSelectedCategory(null);
+      }
+    };
+    window.addEventListener("popstate", syncFromLocation);
+    return () => window.removeEventListener("popstate", syncFromLocation);
+  }, []);
+
+  // Deep-link sync: when a category slug is active, update browser tab title and smoothly scroll to it.
   useEffect(() => {
     if (isLoadingCategories || COLLECTIONS.length === 0) return;
 
-    if (!categoryParam) {
+    if (!selectedCategory) {
       document.title = "Maldives Resorts | Nomadic Ventures";
       return;
     }
 
-    const matched = COLLECTIONS.find((c) => c.id === categoryParam);
+    const matched = COLLECTIONS.find((c) => c.id === selectedCategory);
     if (!matched) {
       document.title = "Maldives Resorts | Nomadic Ventures";
       return;
@@ -158,11 +200,15 @@ function MaldivesClientInner({ maldivesHeroImage }: { maldivesHeroImage?: string
       document.getElementById(`col-${matched.id}`)?.scrollIntoView({ behavior: "smooth" });
     });
     return () => cancelAnimationFrame(raf);
-  }, [categoryParam, isLoadingCategories, COLLECTIONS]);
+  }, [selectedCategory, isLoadingCategories, COLLECTIONS]);
 
   const handleSelectCollection = (slug: string) => {
+    setSelectedCategory(slug);
     setHeroId(slug);
-    router.push(`/maldives-resort?category=${encodeURIComponent(slug)}`, { scroll: false });
+    const nextUrl = `/maldives-resort/${encodeURIComponent(slug)}`;
+    if (window.location.pathname !== nextUrl || window.location.search) {
+      window.history.pushState(null, "", nextUrl);
+    }
     document.getElementById(`col-${slug}`)?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -383,7 +429,7 @@ function MaldivesClientInner({ maldivesHeroImage }: { maldivesHeroImage?: string
             JUMP TO
           </div>
           {COLLECTIONS.map((c) => {
-            const isActive = (categoryParam || heroId) === c.id;
+            const isActive = (selectedCategory || heroId) === c.id;
             return (
               <button
                 key={c.id}
@@ -852,10 +898,19 @@ function MaldivesClientInner({ maldivesHeroImage }: { maldivesHeroImage?: string
   );
 }
 
-export function MaldivesClient({ maldivesHeroImage }: { maldivesHeroImage?: string }) {
+export function MaldivesClient({
+  maldivesHeroImage,
+  initialCategory,
+}: {
+  maldivesHeroImage?: string;
+  initialCategory?: string;
+}) {
   return (
     <Suspense fallback={<PageLoader />}>
-      <MaldivesClientInner maldivesHeroImage={maldivesHeroImage} />
+      <MaldivesClientInner
+        maldivesHeroImage={maldivesHeroImage}
+        initialCategory={initialCategory}
+      />
     </Suspense>
   );
 }
