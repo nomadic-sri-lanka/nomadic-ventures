@@ -16,7 +16,10 @@ export async function GET() {
         }
       }
     });
-    return Response.json({ success: true, categories });
+    return Response.json(
+      { success: true, categories },
+      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+    );
   } catch (err) {
     console.error(err);
     return Response.json({ success: false, error: 'Failed to fetch tour categories' }, { status: 500 });

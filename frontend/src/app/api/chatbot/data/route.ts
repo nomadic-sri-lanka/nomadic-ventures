@@ -115,12 +115,15 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({
-      success: true,
-      tourCategories: shapedTourCats,
-      resortCategories: shapedResortCats,
-      experiences: shapedExperiences,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        tourCategories: shapedTourCats,
+        resortCategories: shapedResortCats,
+        experiences: shapedExperiences,
+      },
+      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+    );
   } catch (err) {
     console.error('[chatbot/data] Error:', err);
     return NextResponse.json(
