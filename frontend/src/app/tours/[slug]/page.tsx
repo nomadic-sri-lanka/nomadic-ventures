@@ -1,8 +1,57 @@
+import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import { resolveLiveOffer } from '@/lib/offers';
 import { TourClientContent } from './TourClientContent';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const decodedSlug = decodeURIComponent(slug);
+  const isUUID =
+    /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+      decodedSlug
+    );
+
+  try {
+    const tour = await prisma.tour.findFirst({
+      where: isUUID ? { id: decodedSlug } : { slug: decodedSlug },
+      select: {
+        name: true,
+        slug: true,
+        description: true,
+        days: true,
+        media: { where: { type: 'hero' }, take: 1, select: { url: true } },
+      },
+    });
+
+    if (!tour) {
+      return { title: 'Sri Lanka Tour' };
+    }
+
+    const description = tour.description
+      ? tour.description.replace(/\s+/g, ' ').trim().slice(0, 155)
+      : `Explore ${tour.name}${tour.days ? ` (${tour.days})` : ''} — a tailor-made Sri Lanka journey by Nomadic Ventures.`;
+    const heroUrl = tour.media?.[0]?.url;
+
+    return {
+      title: tour.name,
+      description,
+      alternates: { canonical: `/tours/${encodeURIComponent(tour.slug)}` },
+      openGraph: {
+        title: `${tour.name} | Nomadic Ventures`,
+        description,
+        ...(heroUrl ? { images: [{ url: heroUrl, alt: tour.name }] } : {}),
+      },
+    };
+  } catch {
+    return { title: 'Sri Lanka Tour' };
+  }
+}
 
 export default async function TourPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

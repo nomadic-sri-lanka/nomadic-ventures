@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { TravelClient } from "./TravelClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Travel in Comfort",
+  description:
+    "Private chauffeur-driven luxury vehicles, airport transfers, and dedicated ground transport across Sri Lanka with Nomadic Ventures.",
+  alternates: { canonical: "/travel-in-comfort" },
+};
 
 export default async function Page() {
   const settings = await prisma.siteSettings.findMany({

@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description:
+    "How Nomadic Ventures collects, uses, and safeguards your personal inquiry information.",
+  alternates: { canonical: "/privacy-policy" },
+};
 
 const LAST_UPDATED = "10 August 2026";
 
