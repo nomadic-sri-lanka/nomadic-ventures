@@ -1,11 +1,11 @@
 "use client";
 import { motion } from "motion/react";
-import { Star, Quote, BadgeCheck, ArrowUpRight } from "lucide-react";
+import { Star, Quote, BadgeCheck, ArrowUpRight, PenLine } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 
 
 const GOOGLE_REVIEW_URL =
-  "https://www.google.com/search?q=nomadic+ventures&oq=&gs_lcrp=EgZjaHJvbWUqCQgBECMYJxjqAjIJCAAQIxgnGOoCMgkIARAjGCcY6gIyCQgCECMYJxjqAjIPCAMQLhgnGMcBGOoCGNEDMgkIBBAjGCcY6gIyCQgFECMYJxjqAjIJCAYQIxgnGOoCMgkIBxAjGCcY6gLSAQo1OTc0ODFqMGo3qAIIsAIB8QWARVpcQ9EclPEFgEVaXEPRHJQ&sourceid=chrome&source=chrome.ob&ie=UTF-8";
+  "https://www.google.com/search?q=nomadic+ventures&oq=nomadic+ventures&gs_lcrp=EgZjaHJvbWUqCggAEAAY4wIYgAQyCggAEAAY4wIYgAQyDQgBEC4YrwEYxwEYgAQyCAgCEAAYFhgeMggIAxAAGBYYHjIICAQQABgWGB4yBggFEEUYPDIGCAYQRRg8MgYIBxBFGD3SAQc0MTNqMGo3qAIAsAIA&sourceid=chrome&source=chrome.ob&ie=UTF-8#lrd=0x3ae25b840e3a53d3:0x4feb4711bb163701,3,,,,";
 
 interface TestimonialProps {
   featuredReview?: { quote: string; name: string; trip: string | null; avatar: string | null; source: string; rating: number } | null;
@@ -95,7 +95,7 @@ export function Testimonials({
               </h2>
             </div>
 
-            <div className="flex items-end gap-10">
+            <div className="flex flex-wrap items-center gap-6">
               <p
                 className="text-white/65 max-w-[320px]"
                 style={{ fontSize: 14, lineHeight: 1.65 }}
@@ -107,11 +107,21 @@ export function Testimonials({
                 href={GOOGLE_REVIEW_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                whileHover={{ x: 4 }}
-                className="flex items-center gap-2 text-white border-b border-white/30 pb-1 whitespace-nowrap"
-                style={{ fontSize: 13, letterSpacing: "0.1em" }}
+                whileHover={{ scale: 1.03, boxShadow: "0 0 36px rgba(244,185,66,0.45)" }}
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-semibold whitespace-nowrap transition-shadow"
+                style={{
+                  background: "linear-gradient(120deg, #F4B942 0%, #ffd06b 100%)",
+                  color: "#07120E",
+                  fontSize: 12,
+                  letterSpacing: "0.14em",
+                  fontFamily: "'Clash Display', sans-serif",
+                  boxShadow: "0 12px 32px rgba(244,185,66,0.28)",
+                }}
               >
-                WRITE A REVIEW <ArrowUpRight className="w-4 h-4" />
+                <PenLine className="w-4 h-4" />
+                WRITE A REVIEW
+                <ArrowUpRight className="w-4 h-4" />
               </motion.a>
             </div>
           </motion.div>

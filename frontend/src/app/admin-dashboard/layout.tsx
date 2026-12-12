@@ -1,11 +1,25 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { Toaster } from "sonner";
-import { useEffect } from "react";
+
+const ADMIN_TITLES: Record<string, string> = {
+  "/admin-dashboard": "Admin Dashboard",
+  "/admin-dashboard/tours": "Admin — Tours",
+  "/admin-dashboard/resorts": "Admin — Maldives Resorts",
+  "/admin-dashboard/experiences": "Admin — Experiences",
+  "/admin-dashboard/offers": "Admin — Offers",
+  "/admin-dashboard/reviews": "Admin — Reviews",
+  "/admin-dashboard/homepage": "Admin — Site Settings",
+  "/admin-dashboard/categories": "Admin — Categories",
+  "/admin-dashboard/categories/tours": "Admin — Tour Categories",
+  "/admin-dashboard/categories/resorts": "Admin — Resort Categories",
+  "/admin-dashboard/users": "Admin — Users",
+};
 
 export default function AdminLayout({
   children,
@@ -13,10 +27,16 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const { requireAuth, isLoading, user } = useAuth();
+  const pathname = usePathname();
 
   useEffect(() => {
     requireAuth();
   }, [requireAuth]);
+
+  useEffect(() => {
+    const label = ADMIN_TITLES[pathname] || "Admin Dashboard";
+    document.title = `${label} | Nomadic Ventures`;
+  }, [pathname]);
 
   // Show a full-screen loader while checking auth
   if (isLoading || !user) {

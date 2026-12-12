@@ -1,8 +1,58 @@
+import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import { resolveLiveOffer } from '@/lib/offers';
 import { ResortClientContent } from './ResortClientContent';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const decodedSlug = decodeURIComponent(slug);
+  const isUUID =
+    /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+      decodedSlug
+    );
+
+  try {
+    const resort = await prisma.resort.findFirst({
+      where: isUUID ? { id: decodedSlug } : { slug: decodedSlug },
+      select: {
+        name: true,
+        slug: true,
+        description: true,
+        stars: true,
+        location: true,
+        media: { where: { type: 'hero' }, take: 1, select: { url: true } },
+      },
+    });
+
+    if (!resort) {
+      return { title: 'Maldives Resort' };
+    }
+
+    const description = resort.description
+      ? resort.description.replace(/\s+/g, ' ').trim().slice(0, 155)
+      : `Discover ${resort.name}${resort.location ? ` in ${resort.location}` : ''} — a ${resort.stars}-star Maldives resort curated by Nomadic Ventures.`;
+    const heroUrl = resort.media?.[0]?.url;
+
+    return {
+      title: resort.name,
+      description,
+      alternates: { canonical: `/maldives-resort/${encodeURIComponent(resort.slug)}` },
+      openGraph: {
+        title: `${resort.name} | Nomadic Ventures`,
+        description,
+        ...(heroUrl ? { images: [{ url: heroUrl, alt: resort.name }] } : {}),
+      },
+    };
+  } catch {
+    return { title: 'Maldives Resort' };
+  }
+}
 
 export default async function ResortPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
