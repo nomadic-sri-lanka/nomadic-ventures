@@ -96,6 +96,7 @@ const STRUCTURED_DATA = {
           '@type': 'ContactPoint',
           contactType: 'sales',
           name: 'Petra Pilařová',
+          telephone: '+420-604-251-207',
           email: 'petracz@nomadicsrilanka.com',
           areaServed: ['CZ', 'SK'],
           availableLanguage: ['English', 'Czech', 'Slovak'],
