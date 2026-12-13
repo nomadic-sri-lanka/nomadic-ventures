@@ -12,30 +12,69 @@ import { Navbar } from "@/components/Navbar";
 
 export const revalidate = 300;
 
+async function withDbRetry<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    console.warn("[home] transient DB error, retrying once:", err);
+    try {
+      await new Promise((r) => setTimeout(r, 400));
+      return await fn();
+    } catch (retryErr) {
+      console.error("[home] DB query failed after retry:", retryErr);
+      return fallback;
+    }
+  }
+}
+
 export default async function Page() {
-  const [dbTours, dbCategories, settings, dbReviews] = await Promise.all([
-    prisma.tour.findMany({
-      take: 6,
-      include: {
-        categories: { include: { category: true } },
-        media: true,
-        offers: true,
-      },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.tourCategory.findMany({
-      take: 6,
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.siteSettings.findMany({
-      where: {
-        key: { in: ["homepage_hero_image", "transport_hero_image", "journey_cta_image"] },
-      },
-    }),
-    prisma.review.findMany({
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  // Run in two 2-query batches so cold starts never exceed the 5-connection Supabase pooler limit.
+  const [dbTours, dbCategories] = await withDbRetry(
+    () =>
+      Promise.all([
+        prisma.tour.findMany({
+          take: 6,
+          include: {
+            categories: { include: { category: true } },
+            media: true,
+            offers: true,
+          },
+          orderBy: { createdAt: "desc" },
+        }),
+        prisma.tourCategory.findMany({
+          take: 6,
+          orderBy: { createdAt: "desc" },
+        }),
+      ]),
+    [[], []] as [any[], any[]]
+  );
+
+  const [settings, dbReviews] = await withDbRetry(
+    () =>
+      Promise.all([
+        prisma.siteSettings.findMany({
+          where: {
+            key: { in: ["homepage_hero_image", "transport_hero_image", "journey_cta_image"] },
+          },
+        }),
+        prisma.review.findMany({
+          orderBy: { createdAt: "desc" },
+        }),
+      ]),
+    [[], []] as [
+      { key: string; value: string }[],
+      {
+        id: string;
+        name: string;
+        quote: string;
+        trip: string | null;
+        avatar: string | null;
+        source: string;
+        rating: number;
+        isFeatured: boolean;
+      }[],
+    ]
+  );
 
   const featuredTours = dbTours.map((t: any) => ({
     name: t.name,

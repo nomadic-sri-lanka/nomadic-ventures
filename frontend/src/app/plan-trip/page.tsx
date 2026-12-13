@@ -125,6 +125,12 @@ const REPRESENTATIVES: Representative[] = [
       "Czech Republic.",
     ],
     accent: "#89F3FF",
+    phone: {
+      display: "+420 604 251 207",
+      note: "Call / WhatsApp",
+      telHref: "tel:+420604251207",
+      whatsappHref: "https://wa.me/420604251207",
+    },
   },
 ];
 

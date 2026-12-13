@@ -80,7 +80,7 @@ export async function GET() {
     "- **Call / WhatsApp:** +94 77 17 66 134",
     "- **WhatsApp:** +94 77 11 56 646",
     "- **Spain Representative:** Jerom Hiran — hiran@nomadicsrilanka.com — Calle Almazan 28, 28011 Madrid, España — +34 617 90 66 43 (Call / WhatsApp)",
-    "- **Czech Republic & Slovakia Representative:** Petra Pilařová — petracz@nomadicsrilanka.com — Diamantová 854/1, Plzeň, CZ-31200, Czech Republic",
+    "- **Czech Republic & Slovakia Representative:** Petra Pilařová — petracz@nomadicsrilanka.com — Diamantová 854/1, Plzeň, CZ-31200, Czech Republic — +420 604 251 207 (Call / WhatsApp)",
     ""
   );
 
